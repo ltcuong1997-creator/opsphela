@@ -209,8 +209,8 @@ function assertEnv(names) {
 async function login(page, times = 4) {
   for (let i = 1; ; i++) {
     try { return await loginOnce(page); } catch (e) {
-      if (i >= times) throw e;
-      console.log(`Đăng nhập Fabi lỗi (lần ${i}): ${String(e.message).split(String.fromCharCode(10))[0].slice(0, 70)} - thử lại…`);
+      if (i >= times || e.badCredentials) throw e;
+      console.log(`Đăng nhập Fabi lỗi (lần ${i}): ${String(e.message).split(String.fromCharCode(10))[0].slice(0, 160)} - thử lại…`);
       await page.waitForTimeout(5000 * i);
     }
   }
@@ -230,7 +230,12 @@ async function loginOnce(page) {
     .waitForURL((url) => !url.pathname.startsWith('/login'), { timeout: 45000, waitUntil: 'commit' })
     .catch(async () => {
       const msg = await page.locator('form .invalid-feedback, form .alert, .toast').allInnerTexts().catch(() => []);
-      throw new Error(`Đăng nhập Fabi thất bại (đang ở ${page.url()}). ${msg.join(' ').trim()}`);
+      const why = msg.join(' ').trim();
+      // Fabi báo sai tài khoản/mật khẩu thì thử lại cũng vô ích (và dễ bị khoá tài khoản).
+      const err = new Error(`Đăng nhập Fabi thất bại (đang ở ${page.url()}). ${why}`
+        + (/mật khẩu không đúng/i.test(why) ? ' -> Cập nhật secret FABI_EMAIL / FABI_PASSWORD trên GitHub.' : ''));
+      err.badCredentials = /mật khẩu không đúng/i.test(why);
+      throw err;
     });
 }
 
@@ -295,7 +300,13 @@ async function pickDay(page, day) {
 async function goToReport(page) {
   // Trang D05 gọi mạng liên tục nên không bao giờ "networkidle" - chờ nút xuất.
   await page.goto(REPORT_URL, { waitUntil: 'domcontentloaded' });
-  await page.getByRole('button', { name: /Xuất báo cáo/ }).waitFor({ timeout: 60000 });
+  await page.getByRole('button', { name: /Xuất báo cáo/ }).waitFor({ timeout: 60000 }).catch(async (e) => {
+    // 9-11/11/2026: đăng nhập được nhưng không vào được D05 (tài khoản bị đổi quyền / bị bắt
+    // đổi mật khẩu), log chỉ có "Timeout" nên không biết đang kẹt ở trang nào -> in URL + chữ trang.
+    const text = await page.locator('body').innerText().catch(() => '');
+    throw new Error(`Không thấy nút "Xuất báo cáo" sau 60 giây. Đang ở ${page.url()} - trang hiện: `
+      + `${noEmail(text).slice(0, 300) || '(trống)'}`, { cause: e });
+  });
   await page.waitForTimeout(2000);
   const closeNotice = page.getByRole('button', { name: 'Đóng' });
   if (await closeNotice.isVisible().catch(() => false)) {
