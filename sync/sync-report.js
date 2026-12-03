@@ -55,6 +55,7 @@ async function main() {
   // UTC nên phải ép về giờ VN, không thì 0h-7h sáng sẽ xuất nhầm ngày hôm qua.
   const context = await browser.newContext({ acceptDownloads: true, timezoneId: 'Asia/Ho_Chi_Minh' });
   const page = await context.newPage();
+  await dismissCookieBanner(page);
 
   // Không truyền --from/--to: ngày hôm nay (giữ bộ lọc mặc định của Fabi). Lần chạy trước
   // 10h sáng thì chốt thêm TRỌN ngày hôm qua (2 tab song song) - lịch GitHub hay trễ hoặc
@@ -100,7 +101,11 @@ async function main() {
     const queue = [...days];
     const failed = [];
     const pages = [page];
-    while (pages.length < parallel) pages.push(await context.newPage());
+    while (pages.length < parallel) {
+      const p = await context.newPage();
+      await dismissCookieBanner(p);
+      pages.push(p);
+    }
     await Promise.all(
       pages.map(async (p) => {
         await goToReport(p);
@@ -216,20 +221,30 @@ async function login(page, times = 4) {
   }
 }
 
+// Từ ~20/11/2026 Fabi (iPOS) hiện banner cookie #ipos-cookie-consent phủ cả trang: mọi cú
+// bấm (Đăng nhập, chọn ngày, Xuất báo cáo) đều bị nó chặn tới khi chọn. Playwright tự bấm
+// "Từ chối" (chỉ tắt cookie phân tích) mỗi khi banner hiện ra trước một thao tác.
+function dismissCookieBanner(page) {
+  const btn = page.locator('#ipos-cookie-consent').getByRole('button', { name: 'Từ chối', exact: true });
+  return page.addLocatorHandler(btn, async (b) => { await b.click(); });
+}
+
 async function loginOnce(page) {
   // KHÔNG chờ 'networkidle': trang Fabi có analytics chạy nền liên tục, mạng chậm là
   // không bao giờ đứng yên -> chờ ô nhập email hiện ra là đủ.
   await page.goto(`${FABI_BASE_URL}/login`, { waitUntil: 'domcontentloaded', timeout: 60000 });
-  await page.waitForSelector('input[name="email_input"]', { timeout: 60000 });
-  await page.fill('input[name="email_input"]', process.env.FABI_EMAIL);
-  await page.fill('input[type="password"]', process.env.FABI_PASSWORD);
+  // Trang đăng nhập mới (~24/11/2026): ô email là #login_email, bản cũ là name="email_input".
+  const email = page.locator('#login_email, input[name="email_input"]').first();
+  await email.waitFor({ timeout: 60000 });
+  await email.fill(process.env.FABI_EMAIL);
+  await page.locator('#login_password, input[type="password"]').first().fill(process.env.FABI_PASSWORD);
   await page.click('button[type="submit"]');
   // Fabi là SPA: sau đăng nhập chỉ đổi route, trang đích không bao giờ "load" xong
   // hẳn, nên chỉ chờ URL rời khỏi /login (waitUntil: 'commit').
   await page
     .waitForURL((url) => !url.pathname.startsWith('/login'), { timeout: 45000, waitUntil: 'commit' })
     .catch(async () => {
-      const msg = await page.locator('form .invalid-feedback, form .alert, .toast').allInnerTexts().catch(() => []);
+      const msg = await page.locator('form .invalid-feedback, form .alert, .toast, [role="alert"], [class*="toast"]').allInnerTexts().catch(() => []);
       const why = msg.join(' ').trim();
       // Fabi báo sai tài khoản/mật khẩu thì thử lại cũng vô ích (và dễ bị khoá tài khoản).
       const err = new Error(`Đăng nhập Fabi thất bại (đang ở ${page.url()}). ${why}`
@@ -338,7 +353,13 @@ async function exportAndDownload(page, day) {
   const viaModal = first === 'modal' || (!first && (await modal) === 'modal');
   if (!viaModal) {
     const d = first && first.d ? first.d : await direct;
-    if (!d) throw new Error('Bấm xuất báo cáo nhưng không thấy hộp tiến trình lẫn file tải về (90 giây).');
+    if (!d) {
+      // In những hộp thoại/thông báo đang hiện để biết Fabi phản hồi gì (che số + email: log công khai).
+      const seen = await page.locator('.kit-modal__container:visible, [role="dialog"]:visible, [role="alert"]:visible, [class*="toast"]:visible')
+        .allInnerTexts().catch(() => []);
+      const note = noEmail(seen.join(' | ')).replace(/\d{4,}/g, '#').slice(0, 300);
+      throw new Error(`Bấm xuất báo cáo nhưng không thấy hộp tiến trình lẫn file tải về (90 giây). Trang đang hiện: ${note || '(không có hộp thoại nào)'}`);
+    }
     return saveDownload(d, day);
   }
 
