@@ -224,6 +224,14 @@ table.tb tr:last-child td{border-bottom:none}
 table.tb tbody tr:hover{background:#FBFAF9}
 table.tb .r{text-align:right;font-variant-numeric:tabular-nums}
 table.tb tfoot td{padding:11px 12px;border-top:2px solid var(--line);font-weight:700;background:#FBFAF9}
+/* Product mix / Menu: dòng ngành hàng tô nền, dòng nhóm thụt vào, cột FY đậm */
+table.tb tr.pm-cat td{background:var(--brand-wash);font-weight:700}
+table.tb tr.pm-all td{background:#F3EEE6;font-weight:800}
+table.tb .pm-ind{display:inline-block;width:18px}
+table.tb .pm-fy{background:#FBF6EC;font-weight:700}
+table.tb tr.pm-cat td.pm-fy,table.tb tr.pm-all td.pm-fy{background:#F1E4CB}
+.pm-tg{width:18px;height:18px;margin-right:6px;border-radius:5px;background:var(--brand);color:#fff;font-weight:800;line-height:18px;font-size:13px;padding:0}
+table.pm-tb td{padding-top:6px;padding-bottom:6px}
 .empty{padding:40px 20px;text-align:center;color:var(--txt-3);font-size:13.5px}
 
 /* ================= CHỈ SỐ ================= */
@@ -859,11 +867,38 @@ const slimDay = (d) => {
   for (const [id, s] of Object.entries(d.stores || {})) {
     stores[id] = { name: s.name, revenue: s.revenue || 0, bills: s.bills || 0, quantity: s.quantity || 0, commission: s.commission || 0,
       et: s.et ? { revenue: s.et.revenue || 0, bills: s.et.bills || 0 } : undefined,
-      dlv: s.dlv ? { revenue: s.dlv.revenue || 0, bills: s.dlv.bills || 0 } : undefined };
+      dlv: s.dlv ? { revenue: s.dlv.revenue || 0, bills: s.dlv.bills || 0 } : undefined,
+      app: s.src && s.src['app-phela'] ? { revenue: s.src['app-phela'].revenue || 0, bills: s.src['app-phela'].bills || 0 } : undefined };
+  }
+  /* Tổng từng nhóm món cả chuỗi trong ngày [SL, doanh thu gốc Fabi] - cho bảng Menu 12 tháng */
+  const grp = {};
+  for (const it of Object.values(d.items || {})) {
+    const x = (grp[it.group || 'Khác'] ||= [0, 0]);
+    x[0] += it.quantity || 0; x[1] += it.revenue || 0;
   }
   return { date: d.date, revenue: d.revenue || 0, bills: d.bills || 0, quantity: d.quantity || 0, commission: d.commission || 0,
-    storeCount: d.storeCount || 0, updatedAt: d.updatedAt, stores };
+    storeCount: d.storeCount || 0, updatedAt: d.updatedAt, stores, grp };
 };
+/* Bộ đệm d05Days bản nhẹ theo THÁNG ('2026-11' -> Promise<ngày[]>): dữ liệu cả năm (AOV 12
+   tháng, Menu 12 tháng) và 14 tháng gần nhất (ADS & cơ cấu kênh) chồng lên nhau gần hết,
+   nên mỗi tháng chỉ tải một lần trong phiên. Tháng đang chạy tải lại khi bấm "Tải lại". */
+const MONTH_LITE = new Map();
+function loadMonthsLite(from, to, fresh) {
+  const jobs = [];
+  for (let k = monthStart(from); k <= to; k = dAdd(monthEnd(k), 1)) {
+    const ym = k.slice(0, 7), b = monthEnd(k) > to ? to : monthEnd(k);
+    const key = ym + (b < monthEnd(k) ? '_' + b : '');
+    if (fresh && b >= monthStart(today())) MONTH_LITE.delete(key);
+    if (!MONTH_LITE.has(key)) {
+      const p = loadDaysLite(k, b);
+      p.catch(() => MONTH_LITE.delete(key));
+      MONTH_LITE.set(key, p);
+    }
+    jobs.push(MONTH_LITE.get(key));
+  }
+  return Promise.all(jobs).then((parts) => parts.flat().filter((d) => d.date >= from && d.date <= to));
+}
+
 async function loadDaysLite(from, to) {
   const out = [];
   for (let k = monthStart(from); k <= to; k = dAdd(monthEnd(k), 1)) {
@@ -2662,8 +2697,10 @@ function DaypartBlock({ sum, prevSum, keep, C, dayTarget, single, nowName = 'K�
 const CMP_MOM = { long: 'cùng kỳ tháng trước', Long: 'Cùng kỳ tháng trước', abbr: 'CKTT', near: 'cùng kỳ', Near: 'Cùng kỳ', day: 'cùng ngày tháng trước', back: monthBack };
 const CMP_WOW = { long: 'tuần trước', Long: 'Tuần trước', abbr: 'TT', near: 'tuần trước', Near: 'Tuần trước', day: 'cùng thứ tuần trước', back: (k) => dAdd(k, -7) };
 
-function ZoneSection({ cur, mom, meta, momRange, range, cmp: C = CMP_MOM }) {
-  const [dim, setDim] = useState('am');
+function ZoneSection({ cur, mom, meta, momRange, range, cmp: C = CMP_MOM, fixedDim, fixedZone }) {
+  const [dimState, setDim] = useState('am');
+  const dim = fixedDim || dimState;
+  const zoneWord = dim === 'region' ? '' : 'zone ';
   const names = useMemo(() => {
     const set = new Set();
     for (const st of Object.values(cur.byStore || {})) {
@@ -2673,12 +2710,13 @@ function ZoneSection({ cur, mom, meta, momRange, range, cmp: C = CMP_MOM }) {
     return [...set].sort((a, b) => a.localeCompare(b, 'vi'));
   }, [cur, meta, dim]);
   const [zone, setZone] = useState('');
-  const pick = zone && names.includes(zone) ? zone : names[0];
+  const pick = fixedZone || (zone && names.includes(zone) ? zone : names[0]);
   const zoneKeep = useCallback((id) => ((meta[id] || {})[dim] || '') === pick, [meta, dim, pick]);
 
   const now = useMemo(() => (pick ? zoneAgg(cur, meta, dim, pick) : null), [cur, meta, dim, pick]);
   const before = useMemo(() => (pick ? zoneAgg(mom || { days: {} }, meta, dim, pick) : null), [mom, meta, dim, pick]);
-  if (!names.length) return <div className="empty">Chưa gán AM/DM cho chi nhánh nào — vào tab Chi nhánh để gán.</div>;
+  if (!names.length) return <div className="empty">Chưa gán {dim === 'region' ? 'miền' : 'AM/DM'} cho chi nhánh nào — vào tab Chi nhánh để gán.</div>;
+  if (!now.stores.length) return <div className="empty">{pick} chưa có dữ liệu trong kỳ này.</div>;
 
   const prevBy = {};
   for (const x of (before ? before.stores : [])) prevBy[x.id] = x;
@@ -2699,19 +2737,19 @@ function ZoneSection({ cur, mom, meta, momRange, range, cmp: C = CMP_MOM }) {
   return (
     <>
       <div className="flt" style={{ border: 0, paddingLeft: 0, paddingTop: 0 }}>
-        <div className="seg">
+        {!fixedDim && <div className="seg">
           {[['am', 'AM'], ['dm', 'DM']].map(([k, l]) => (
             <button key={k} className={cls('seg-b', dim === k && 'on')} onClick={() => { setDim(k); setZone(''); }}>{l}</button>
           ))}
-        </div>
-        <select className="inp" value={pick} onChange={(e) => setZone(e.target.value)}>
+        </div>}
+        {!fixedZone && <select className="inp" value={pick} onChange={(e) => setZone(e.target.value)}>
           {names.map((n) => <option key={n} value={n}>{n}</option>)}
-        </select>
-        <span className="hint">{now.stores.length} chi nhánh trong zone · so với {dFull(momRange.from)} – {dFull(momRange.to)}</span>
+        </select>}
+        <span className="hint">{now.stores.length} chi nhánh trong {zoneWord || 'miền'} · so với {dFull(momRange.from)} – {dFull(momRange.to)}</span>
       </div>
 
       <div className="kpi-row">
-        <Kpi hero label={`Doanh thu zone ${pick}`} value={unit(T.revenue)} cur={T.revenue} prev={P.revenue} {...cmp} />
+        <Kpi hero label={`Doanh thu ${zoneWord}${pick}`} value={unit(T.revenue)} cur={T.revenue} prev={P.revenue} {...cmp} />
         <Kpi label="TC · hoá đơn" value={unit(T.bills)} cur={T.bills} prev={P.bills} {...cmp} />
         <Kpi tint="blue" label="AOV · TB/hoá đơn" value={unit(T.aov)} cur={T.aov} prev={P.aov} {...cmp} />
         <Kpi label="ADS · TB/chi nhánh/ngày" value={unit(T.ads)} cur={T.ads} prev={P.ads} {...cmp} />
@@ -2721,18 +2759,18 @@ function ZoneSection({ cur, mom, meta, momRange, range, cmp: C = CMP_MOM }) {
         <Kpi label="AOV-D · nguồn giao hàng" value={T.aovD == null ? '—' : unit(T.aovD)} cur={T.aovD} prev={P.aovD} {...cmp} />
         <Kpi label="ADTC · TC TB/chi nhánh/ngày" value={unit(T.adtc)} cur={T.adtc} prev={P.adtc} {...cmp} />
         <Kpi label="Chi nhánh đang giảm" value={`${down.length}/${now.stores.length}`}
-          hint={down.length ? `sâu nhất: ${down[0].name} ${pct1(down[0].gRev)}` : 'cả zone đều tăng'} />
+          hint={down.length ? `sâu nhất: ${down[0].name} ${pct1(down[0].gRev)}` : `cả ${zoneWord || 'miền '}đều tăng`} />
       </div>
 
       <div className="dash">
         <div className="c7">
           <ChartCard
-            title="ADS từng chi nhánh" sub={`Cột nâu là kỳ này, cột xám là ${C.long}`} height={barCardH(rows.length, 30, 260, 460)}
+            title="ADS từng chi nhánh" sub={`Cột nâu là kỳ này, cột xám là ${C.long}`} height={barCardH(rows.length, 30, 260, fixedDim ? 1300 : 460)}
             option={cmpBarOption(rows, {
               value: (r) => r.ads, base: (r) => (r.prev ? r.prev.ads : 0),
               valueName: 'ADS kỳ này', baseName: C.Long, labelWidth: 108,
             })}
-            empty={!rows.length ? 'Zone chưa có dữ liệu.' : null}
+            empty={!rows.length ? 'Chưa có dữ liệu.' : null}
             table={(
               <table>
                 <thead><tr><th>Chi nhánh</th><th className="r">Doanh thu</th><th className="r">vs {C.abbr}</th>
@@ -2776,9 +2814,9 @@ function ZoneSection({ cur, mom, meta, momRange, range, cmp: C = CMP_MOM }) {
         </div>
       </div>
 
-      <div className="subh"><h3>Nguồn đơn & kênh app của zone {dim.toUpperCase()} {pick}</h3>
+      <div className="subh"><h3>Nguồn đơn & kênh app của {dim === 'region' ? pick : `zone ${dim.toUpperCase()} ${pick}`}</h3>
         <p>Tại chỗ · mang về · từng app giao hàng: doanh thu, TC, AOV — so với {C.long}</p></div>
-      <SourceBlock sum={cur} prevSum={mom} keep={zoneKeep} range={range} C={C} scope={`${dim.toUpperCase()} ${pick}`} />
+      <SourceBlock sum={cur} prevSum={mom} keep={zoneKeep} range={range} C={C} scope={dim === 'region' ? pick : `${dim.toUpperCase()} ${pick}`} />
     </>
   );
 }
@@ -3944,6 +3982,12 @@ function OverviewPage({ data }) {
         </div>
       </div>
 
+      <div className="dash">
+        <div className="c12">
+          <ChannelMixCard days={data.trendDays} keep={slice.keep} anchor={range.to} busy={data.trendBusy} mode="month" />
+        </div>
+      </div>
+
       {/* ============ 2. ADS ============ */}
       <Section n="2" title="ADS — doanh thu TB mỗi chi nhánh mỗi ngày"
         sub="ADS thực tế so với ADS target (target tháng chia cho số ngày của tháng và số chi nhánh có target), bóc theo miền · tỉnh/TP · AM" />
@@ -4045,30 +4089,36 @@ function OverviewPage({ data }) {
       <MixBlock cur={cur} slice={slice} meta={meta} targetByStore={targetByStore} geoFilter={geoFilter}
         range={range} toggle={toggle} word={WORD_RANGE} />
 
-      {/* ============ 7. CHI NHÁNH ============ */}
-      <Section n="7" title="Chi nhánh" sub="Bản đồ, xếp hạng doanh thu và nhóm tăng trưởng — tất cả đều so với kỳ trước" />
+      {/* ============ 7. PRODUCT MIX ============ */}
+      <Section n="7" title="Product mix" nav="Product mix"
+        sub="Nhóm món · ngành hàng (đồ uống / topping / bánh / merchandise) · từng món: SL, doanh thu, tỉ trọng, ADS, ADQ — so với cùng kỳ tháng trước; bảng Menu 12 tháng" />
+      <ProductMixSection cur={cur} cmp={data.mom} range={range} cmpRange={data.momRange || range} cmpLabel="cùng kỳ tháng trước" meta={meta} filter={filter}
+        yearDays={data.yearDays} yearBusy={data.yearBusy} />
+
+      {/* ============ 8. CHI NHÁNH ============ */}
+      <Section n="8" title="Chi nhánh" sub="Bản đồ, xếp hạng doanh thu và nhóm tăng trưởng — tất cả đều so với kỳ trước" />
       <BranchBlock slice={slice} sliceAll={sliceAll} prevSlice={prevSlice} meta={meta} targetByStore={targetByStore}
         sum={cur} tgtSpan={{ from: tgtFrom, to: tgtTo }}
         toggle={toggle} word={WORD_RANGE} />
 
-      {/* ============ 8. ZONE AM/DM ============ */}
-      <Section n="8" title="Zone AM / DM" sub="Chọn một AM hoặc DM để xem số của cả zone và từng chi nhánh — luôn so với cùng kỳ tháng trước" />
+      {/* ============ 9. ZONE AM/DM ============ */}
+      <Section n="9" title="Zone AM / DM" sub="Chọn một AM hoặc DM để xem số của cả zone và từng chi nhánh — luôn so với cùng kỳ tháng trước" />
       <ZoneSection cur={cur} mom={data.mom} meta={meta} momRange={data.momRange || range} range={range} />
 
-      {/* ============ 9. BÁO CÁO CHI NHÁNH ============ */}
-      <Section n="9" title="Báo cáo chi nhánh" sub="Chọn một chi nhánh để xem mọi chỉ số của chi nhánh đó — luôn so với cùng kỳ tháng trước" />
+      {/* ============ 10. BÁO CÁO CHI NHÁNH ============ */}
+      <Section n="10" title="Báo cáo chi nhánh" sub="Chọn một chi nhánh để xem mọi chỉ số của chi nhánh đó — luôn so với cùng kỳ tháng trước" />
       <StoreSection cur={cur} mom={data.mom} meta={meta} range={range} momRange={data.momRange || range}
         targetByStore={targetByStore} tgtSpan={{ from: tgtFrom, to: tgtTo }} yearDays={data.yearDays} focus={filter.store} />
 
-      {/* ============ 10. CUSTOMER SERVICE ============ */}
-      <Section n="10" title="Customer Service" nav="Customer Service"
+      {/* ============ 11. CUSTOMER SERVICE ============ */}
+      <Section n="11" title="Customer Service" nav="Customer Service"
         sub="Khiếu nại, phân loại lỗi, SLA và xử lý — từ phiếu CSKH, theo bộ lọc đang bật, so với cùng kỳ tháng trước" />
       <CSSection cur={cur} cmpSales={data.mom} range={range} cmpRange={data.momRange || range} cmpLabel="cùng kỳ tháng trước"
         storesMeta={storesMeta} csStoreMap={data.csStoreMap} keep={slice.keep} geoFilter={geoFilter}
         onGoTickets={data.goPage ? () => data.goPage('tickets') : null} />
 
-      {/* ============ 11. COL% ============ */}
-      <Section n="11" title="COL%" nav="COL%" sub="Lương / doanh thu Fabi theo chi nhánh, zone DM, thành phố, miền — khoảng ngày riêng của mục này, mặc định trọn tháng lương mới nhất đã nạp" />
+      {/* ============ 12. COL% ============ */}
+      <Section n="12" title="COL%" nav="COL%" sub="Lương / doanh thu Fabi theo chi nhánh, zone DM, thành phố, miền — khoảng ngày riêng của mục này, mặc định trọn tháng lương mới nhất đã nạp" />
       <COLSection storesMeta={storesMeta} colMonths={data.colMonths} colStoreMap={data.colStoreMap} keep={slice.keep} geoFilter={geoFilter}
         onGoCol={data.goPage ? () => data.goPage('colPage') : null} />
     </>
@@ -4314,6 +4364,12 @@ function WeeklyPage({ data }) {
         </div>
       </div>
 
+      <div className="dash">
+        <div className="c12">
+          <ChannelMixCard days={data.trendDays} keep={slice.keep} anchor={range.to} busy={data.trendBusy} mode="week" />
+        </div>
+      </div>
+
       {/* ============ 2. ADS ============ */}
       <Section n="2" title="ADS — doanh thu TB mỗi chi nhánh mỗi ngày"
         sub="So với tuần trước và với ADS target (target tuần chia cho số ngày và số chi nhánh có target)" />
@@ -4413,29 +4469,35 @@ function WeeklyPage({ data }) {
       <MixBlock cur={cur} slice={slice} meta={meta} targetByStore={targetByStore} geoFilter={geoFilter}
         range={range} toggle={toggle} word={WORD_WEEK} />
 
-      {/* ============ 7. CHI NHÁNH ============ */}
-      <Section n="7" title="Chi nhánh" sub="Bản đồ, xếp hạng doanh thu và nhóm tăng / giảm — đều so với tuần trước" />
+      {/* ============ 7. PRODUCT MIX ============ */}
+      <Section n="7" title="Product mix" nav="Product mix"
+        sub="Nhóm món · ngành hàng (đồ uống / topping / bánh / merchandise) · từng món: SL, doanh thu, tỉ trọng, ADS, ADQ — so với tuần trước; bảng Menu 12 tháng" />
+      <ProductMixSection cur={cur} cmp={prev} range={range} cmpRange={prevRange} cmpLabel="tuần trước" cmpShort="TT" meta={meta} filter={filter}
+        yearDays={data.yearDays} yearBusy={data.yearBusy} />
+
+      {/* ============ 8. CHI NHÁNH ============ */}
+      <Section n="8" title="Chi nhánh" sub="Bản đồ, xếp hạng doanh thu và nhóm tăng / giảm — đều so với tuần trước" />
       <BranchBlock slice={slice} sliceAll={sliceAll} prevSlice={prevSlice} meta={meta} targetByStore={targetByStore}
         sum={cur} tgtSpan={{ from: range.from, to: range.to }}
         toggle={toggle} word={WORD_WEEK} boards={['high', 'low', 'up', 'down']} />
 
-      {/* ============ 8. ZONE AM/DM ============ */}
-      <Section n="8" title="Zone AM / DM" sub="Chọn một AM hoặc DM để xem số của cả zone và từng chi nhánh — so với tuần trước" />
+      {/* ============ 9. ZONE AM/DM ============ */}
+      <Section n="9" title="Zone AM / DM" sub="Chọn một AM hoặc DM để xem số của cả zone và từng chi nhánh — so với tuần trước" />
       <ZoneSection cur={cur} mom={prev} meta={meta} momRange={prevRange} range={range} cmp={CMP_WOW} />
 
-      {/* ============ 9. BÁO CÁO CHI NHÁNH ============ */}
-      <Section n="9" title="Báo cáo chi nhánh" sub="Chọn một chi nhánh để xem mọi chỉ số của chi nhánh đó trong tuần — so với tuần trước" />
+      {/* ============ 10. BÁO CÁO CHI NHÁNH ============ */}
+      <Section n="10" title="Báo cáo chi nhánh" sub="Chọn một chi nhánh để xem mọi chỉ số của chi nhánh đó trong tuần — so với tuần trước" />
       <StoreSection cur={cur} mom={prev} meta={meta} range={range} momRange={prevRange}
         targetByStore={targetByStore} yearDays={data.yearDays} focus={filter.store} cmp={CMP_WOW} />
 
-      {/* ============ 10. CUSTOMER SERVICE ============ */}
-      <Section n="10" title="Customer Service" nav="Customer Service" sub="Phiếu CSKH trong tuần — khiếu nại, phân loại lỗi, SLA, theo bộ lọc đang bật, so với tuần trước" />
+      {/* ============ 11. CUSTOMER SERVICE ============ */}
+      <Section n="11" title="Customer Service" nav="Customer Service" sub="Phiếu CSKH trong tuần — khiếu nại, phân loại lỗi, SLA, theo bộ lọc đang bật, so với tuần trước" />
       <CSSection cur={cur} cmpSales={prev} range={range} cmpRange={prevRange} cmpLabel="tuần trước"
         storesMeta={storesMeta} csStoreMap={data.csStoreMap} keep={slice.keep} geoFilter={geoFilter}
         onGoTickets={data.goPage ? () => data.goPage('tickets') : null} />
 
-      {/* ============ 11. COL% ============ */}
-      <Section n="11" title="COL%" nav="COL%" sub="Lương / doanh thu Fabi theo chi nhánh, zone DM, thành phố, miền — khoảng ngày riêng của mục này, mặc định trọn tháng lương mới nhất đã nạp" />
+      {/* ============ 12. COL% ============ */}
+      <Section n="12" title="COL%" nav="COL%" sub="Lương / doanh thu Fabi theo chi nhánh, zone DM, thành phố, miền — khoảng ngày riêng của mục này, mặc định trọn tháng lương mới nhất đã nạp" />
       <COLSection storesMeta={storesMeta} colMonths={data.colMonths} colStoreMap={data.colStoreMap} keep={slice.keep} geoFilter={geoFilter}
         onGoCol={data.goPage ? () => data.goPage('colPage') : null} />
     </>
@@ -5326,7 +5388,7 @@ function csStats(list) {
   const slaOk = slaAll.filter((t) => noAccent(t.sla).startsWith('dap ung')).length;
   const hrs = list.map((t) => (t.resolvedAt ? (csMs(t.resolvedAt) - csMs(t.createdAt)) / 3.6e6 : null)).filter((h) => h != null && h >= 0).sort((a, b) => a - b);
   const firstMin = list.map((t) => (t.assignedAt ? (csMs(t.assignedAt) - csMs(t.createdAt)) / 6e4 : null)).filter((h) => h != null && h >= 0).sort((a, b) => a - b);
-  const med = (a) => (a.length ? a[Math.floor(a.length / 2)] : null);
+  const med = (a) => (a.length ? (a.length % 2 ? a[(a.length - 1) / 2] : (a[a.length / 2 - 1] + a[a.length / 2]) / 2) : null);
   const open = list.filter((t) => CS_OPEN.includes(String(t.status || '').toLowerCase())).length;
   const compList = list.filter((t) => t.comp || noAccent(t.result || '').includes('den bu don hang') || t.compBill);
   const compCost = compList.reduce((a, t) => a + (t.shipFee || 0) + (t.compPrice || 0), 0);
@@ -5430,6 +5492,7 @@ function useCsStoreOf(storesMeta, csStoreMap, tickets) {
   return useCallback((t) => (t.storeName ? (csStoreMap || {})[t.storeName] || auto[t.storeName] || null : null), [csStoreMap, auto]);
 }
 
+const csCityNorm = (v) => { const k = noAccent(String(v || '')).toLowerCase().replace(/^(tp\.?|thanh pho)\s*/, '').replace(/\s+/g, ' ').trim(); return CS_CITY_ALIAS[k] || CS_CITY_ALIAS['tp.' + k] || k; };
 const csIsComplaint = (t) => t.ticketType === 'Khiếu nại' || t.ticketType === 'An toàn vệ sinh thực phẩm';
 
 /* Mục "Customer Service" trong Summary / Weekly. So với kỳ cmpRange (cùng kỳ tháng trước ở
@@ -5617,8 +5680,15 @@ function CSSection({ cur, cmpSales, range, cmpRange, cmpLabel, storesMeta, csSto
   };
   const metaOf = (t) => meta[storeOf(t)] || {};
   const dmRows = useMemo(() => zoneRows((t) => t.dm, 'dm'), [list, listPrev, both, storesMeta, storeOf, cur, cmpSales, sliceIds, geoFilter, keep]);
-  const regionRows = useMemo(() => zoneRows((t) => metaOf(t).region || t.region, 'region'), [list, listPrev, both, storesMeta, meta, storeOf, cur, cmpSales, sliceIds, geoFilter, keep]);
-  const cityRows = useMemo(() => zoneRows((t) => metaOf(t).city, 'city'), [list, listPrev, both, storesMeta, meta, storeOf, cur, cmpSales, sliceIds, geoFilter, keep]);
+  /* Phiếu chưa ghép được chi nhánh: "Khu vực" của phiếu là thành phố (TP.HCM, Hà Nội…) - dùng làm
+     thành phố, và suy ra miền từ các chi nhánh cùng thành phố trong danh mục (không lấy thẳng làm miền). */
+  const regionOfCity = useMemo(() => {
+    const m = {};
+    for (const s of storesMeta || []) if (s.city && s.region) m[csCityNorm(s.city)] = s.region;
+    return m;
+  }, [storesMeta]);
+  const regionRows = useMemo(() => zoneRows((t) => metaOf(t).region || regionOfCity[csCityNorm(t.region)], 'region'), [list, listPrev, both, storesMeta, meta, storeOf, cur, cmpSales, sliceIds, geoFilter, keep, regionOfCity]);
+  const cityRows = useMemo(() => zoneRows((t) => metaOf(t).city || t.region, 'city'), [list, listPrev, both, storesMeta, meta, storeOf, cur, cmpSales, sliceIds, geoFilter, keep]);
 
   const agentRows = useMemo(() => {
     const m = {};
@@ -5770,11 +5840,11 @@ function CSSection({ cur, cmpSales, range, cmpRange, cmpLabel, storesMeta, csSto
             rows={tags.map((r) => ({ name: r.name, value: r.n + ' phiếu' }))} />
         </div>
 
-        {[['c6', 'Theo miền', 'Miền', regionRows], ['c6', 'Theo DM phụ trách', 'DM', dmRows], ['c12', 'Theo thành phố', 'Thành phố', cityRows]].map(([col, title, head, rows]) => (
+        {[['c12', 'Theo miền', 'Miền', regionRows], ['c12', 'Theo DM phụ trách', 'DM', dmRows], ['c12', 'Theo thành phố', 'Thành phố', cityRows]].map(([col, title, head, rows]) => (
           <div className={col} key={title}>
             <div className="card" style={{ marginBottom: 0 }}>
               <div className="card-h"><div><h3>{title}</h3><p>% khiếu nại = khiếu nại / tổng phiếu của zone · % sai QT = khiếu nại kết luận cửa hàng sai quy trình / tổng khiếu nại · KN/10k HĐ = khiếu nại trên 10.000 hoá đơn · cột "vs" = chênh lệch so với {cmpLabel} (số ca, hoặc điểm % với cột tỉ lệ) · đỏ = tăng, xanh = giảm · rê chuột xem số kỳ trước{hasPrev ? '' : ' (kỳ so sánh chưa nạp đủ phiếu nên chưa so)'}</p></div></div>
-              <div className="scroll-x" style={{ maxHeight: 440, overflowY: 'auto' }}><table className="tb">
+              <div className="scroll-x" style={{ maxHeight: 440, overflowY: 'auto' }}><table className="tb tb-compact pm-tb">
                 <thead><tr><th>{head}</th><th className="r">Phiếu</th><th className="r">Khiếu nại</th><th className="r">vs</th><th className="r">Sai QT</th><th className="r">vs</th><th className="r">KN/10k HĐ</th>
                   <th className="r">% khiếu nại</th><th className="r">vs</th><th className="r">% sai QT</th><th className="r">vs</th></tr></thead>
                 <tbody>{rows.map((r) => (
@@ -6724,9 +6794,791 @@ function ColPage({ data }) {
   );
 }
 
+/* =====================================================================
+   PRODUCT MIX
+   ---------------------------------------------------------------------
+   Cơ cấu bán theo nhóm món (Fabi "Nhóm món") gom lên 4 ngành hàng như báo cáo nội bộ:
+   Đồ uống · Topping & gọi thêm · Bánh & đồ ăn · Merchandise. Doanh thu món trên Fabi là số
+   GỐC (gồm VAT, chưa cộng hoa hồng app) nên quy về trước VAT bằng đúng tỉ lệ doanh thu
+   trước VAT / doanh thu món của cùng phạm vi - tổng các nhóm khớp doanh thu (và ADS) ở các
+   mục khác. ADS / ADQ nhóm = doanh thu / số lượng chia tổng số ngày bán của từng chi nhánh.
+   Không lọc vùng: lấy món cả chuỗi trong d05Days (đã tải sẵn). Có lọc (miền, AM, chi
+   nhánh...): đọc thêm d05ItemStores (món × chi nhánh) cho kỳ đang xem và kỳ so sánh.
+===================================================================== */
+const PM_CATS = [
+  { k: 'drink', l: 'Đồ uống' },
+  { k: 'topping', l: 'Topping & gọi thêm' },
+  { k: 'food', l: 'Bánh & đồ ăn' },
+  { k: 'merch', l: 'Merchandise' },
+  { k: 'other', l: 'Khác' },
+];
+const PM_CAT_LABEL = Object.fromEntries(PM_CATS.map((c) => [c.k, c.l]));
+/* Nhóm món Fabi -> ngành hàng. Nhóm mới không khớp quy tắc nào được tính là đồ uống. */
+function pmCatOf(group) {
+  const g = noAccent(group).trim();
+  if (!g || g === 'khac' || /combo/.test(g)) return 'other';
+  if (/^merchandise|phin giay/.test(g)) return 'merch';
+  if (/topping|goi them/.test(g)) return 'topping';
+  if (/banh|hoa qua|do an|chill/.test(g)) return 'food';
+  return 'drink';
+}
+
+/* d05ItemStores của một khoảng ngày, gộp sẵn theo món × chi nhánh (bỏ chiều ngày) - đọc
+   một lần mỗi khoảng trong phiên, đổi miền / AM chỉ lọc lại trên máy. */
+const ITEM_MIX_CACHE = new Map();
+function loadItemMix(from, to) {
+  const key = from + '_' + to;
+  if (!ITEM_MIX_CACHE.has(key)) {
+    const p = loadItemStores(from, to).then((docs) => {
+      const items = {};
+      for (const d of docs) {
+        const map = d.payload ? JSON.parse(d.payload) : (d.items || {});
+        for (const [k, it] of Object.entries(map)) {
+          const x = (items[k] ||= { name: it.name, group: it.group || null, stores: {} });
+          if (!x.group && it.group) x.group = it.group;
+          for (const [id, v] of Object.entries(it.stores || {})) {
+            const [q, r] = Array.isArray(v) ? v : [v.quantity, v.revenue];
+            const s = (x.stores[id] ||= [0, 0]);
+            s[0] += q || 0; s[1] += r || 0;
+          }
+        }
+      }
+      return { items, days: docs.length };
+    });
+    p.catch(() => ITEM_MIX_CACHE.delete(key));
+    ITEM_MIX_CACHE.set(key, p);
+    while (ITEM_MIX_CACHE.size > 6) ITEM_MIX_CACHE.delete(ITEM_MIX_CACHE.keys().next().value);
+  }
+  return ITEM_MIX_CACHE.get(key);
+}
+
+/* Số bán từng món trong phạm vi: src.items (item × chi nhánh, lọc qua keep) hoặc
+   src.byItem (summarize - cả chuỗi). Gộp theo TÊN món như các bảng món khác. */
+function pmItems(src, keep, groupByName) {
+  const out = {};
+  if (!src) return out;
+  if (src.items) {
+    for (const it of Object.values(src.items)) {
+      let q = 0, r = 0;
+      for (const [id, v] of Object.entries(it.stores || {})) {
+        if (keep && !keep(id)) continue;
+        q += v[0]; r += v[1];
+      }
+      if (!q && !r) continue;
+      const name = it.name || '?';
+      const x = (out[name] ||= { name, group: it.group || (groupByName && groupByName[name]) || null, qty: 0, gross: 0 });
+      x.qty += q; x.gross += r;
+    }
+  } else {
+    for (const it of Object.values(src.byItem || {})) {
+      const x = (out[it.name] ||= { name: it.name, group: it.group || null, qty: 0, gross: 0 });
+      x.qty += it.quantity || 0; x.gross += it.revenue || 0;
+    }
+  }
+  return out;
+}
+
+/* Món -> nhóm -> ngành hàng, doanh thu quy về trước VAT theo `net` của phạm vi. */
+function pmStats(items, net, storeDays, nDays) {
+  const list = Object.values(items);
+  const gross = list.reduce((a, x) => a + x.gross, 0);
+  const f = gross && net ? net / gross : 1;
+  const groups = {}, cats = {};
+  const rows = list.map((x) => {
+    const group = x.group || 'Khác';
+    return { name: x.name, group, cat: pmCatOf(group), qty: x.qty, revenue: x.gross * f };
+  });
+  for (const r of rows) {
+    const G = (groups[r.group] ||= { name: r.group, cat: r.cat, qty: 0, revenue: 0, items: 0 });
+    G.qty += r.qty; G.revenue += r.revenue; G.items++;
+    const C = (cats[r.cat] ||= { k: r.cat, name: PM_CAT_LABEL[r.cat], qty: 0, revenue: 0 });
+    C.qty += r.qty; C.revenue += r.revenue;
+  }
+  return {
+    rows, groups, cats, storeDays, nDays,
+    qty: rows.reduce((a, r) => a + r.qty, 0), revenue: rows.reduce((a, r) => a + r.revenue, 0),
+  };
+}
+
+const pp1 = (v) => (v == null ? '—' : (v >= 0 ? '+' : '') + (Number(v) || 0).toFixed(2).replace('.', ',') + ' đ.%');
+const fix = (v, n = 1) => (v == null || !isFinite(v) ? '—' : Number(v).toLocaleString('vi-VN', { minimumFractionDigits: n, maximumFractionDigits: n }));
+
+/* Bảng 12 tháng (Menu): số theo nhóm hàng cả chuỗi, từ d05Days bản nhẹ (yearDays.grp). */
+const PM_METRICS = [
+  { k: 'ads', l: 'ADS', sub: 'triệu đ / chi nhánh / ngày', v: (x, t) => (x.sd ? x.revenue / x.sd / 1e6 : null), f: (v) => fix(v, 2) },
+  { k: 'adq', l: 'ADQ', sub: 'số lượng / chi nhánh / ngày', v: (x) => (x.sd ? x.qty / x.sd : null), f: (v) => fix(v, 1) },
+  { k: 'qty', l: 'Tổng SL', sub: 'số lượng bán', v: (x) => x.qty || null, f: (v) => (v == null ? '—' : money(v)) },
+  { k: 'share', l: '% ADS', sub: 'tỉ trọng doanh thu', v: (x, t) => (t.revenue ? x.revenue / t.revenue * 100 : null), f: (v) => (v == null ? '—' : pct1(v)) },
+  { k: 'sp', l: 'SP', sub: 'giá bán TB, nghìn đ (trước VAT)', v: (x) => (x.qty ? x.revenue / x.qty / 1e3 : null), f: (v) => fix(v, 1) },
+];
+
+function pmYear(days, year) {
+  /* m[0] = cả năm (FY), m[1..12] = từng tháng. Mỗi ô: { revenue, qty, sd } cho TOÀN BỘ,
+     từng ngành hàng (cat:*) và từng nhóm (grp:*). */
+  const m = Array.from({ length: 13 }, () => ({ net: 0, gross: 0, sd: 0, g: {} }));
+  let any = false;
+  for (const d of days || []) {
+    if (+d.date.slice(0, 4) !== year || !d.grp) continue;
+    const mo = +d.date.slice(5, 7);
+    let net = 0, sd = 0;
+    for (const st of Object.values(d.stores || {})) { net += st.revenue || 0; if (st.revenue > 0) sd++; }
+    for (const slot of [m[0], m[mo]]) {
+      slot.net += net; slot.sd += sd;
+      for (const [g, [q, r]] of Object.entries(d.grp)) {
+        const x = (slot.g[g] ||= { qty: 0, gross: 0 });
+        x.qty += q; x.gross += r; slot.gross += r;
+      }
+    }
+    any = true;
+  }
+  if (!any) return null;
+  const cells = m.map((slot) => {
+    const f = slot.gross && slot.net ? slot.net / slot.gross : 1;
+    const out = { all: { revenue: 0, qty: 0, sd: slot.sd } };
+    for (const [g, x] of Object.entries(slot.g)) {
+      const cat = pmCatOf(g), rev = x.gross * f;
+      const G = (out['grp:' + g] ||= { revenue: 0, qty: 0, sd: slot.sd });
+      G.revenue += rev; G.qty += x.qty;
+      const C = (out['cat:' + cat] ||= { revenue: 0, qty: 0, sd: slot.sd });
+      C.revenue += rev; C.qty += x.qty;
+      out.all.revenue += rev; out.all.qty += x.qty;
+    }
+    return out;
+  });
+  const groups = {};
+  for (const g of Object.keys(m[0].g)) groups[g] = pmCatOf(g);
+  return { cells, groups };
+}
+
+function PmYearCard({ yearDays, year, busy, geo }) {
+  const [metric, setMetric] = useState('ads');
+  const [open, setOpen] = useState({ drink: true, topping: true, food: true, merch: true });
+  const Y = useMemo(() => pmYear(yearDays, year), [yearDays, year]);
+  const M = PM_METRICS.find((x) => x.k === metric);
+  const head = (
+    <div className="card-h">
+      <div><h3>Menu theo tháng · {year}</h3>
+        <p>{M.l}: {M.sub} — cả chuỗi{geo ? ' (bảng này chưa tách được theo bộ lọc đang bật)' : ''}</p></div>
+      <div className="seg">
+        {PM_METRICS.map((x) => <button key={x.k} className={cls('seg-b', metric === x.k && 'on')} onClick={() => setMetric(x.k)}>{x.l}</button>)}
+      </div>
+    </div>
+  );
+  if (!Y) return <div className="card">{head}<div className="empty">{busy || !yearDays ? 'Đang tải số liệu cả năm…' : 'Chưa có dữ liệu nhóm món cho năm này.'}</div></div>;
+  const cols = Array.from({ length: 13 }, (_, i) => i);
+  const val = (key, i) => { const x = Y.cells[i][key]; return x ? M.v(x, Y.cells[i].all) : null; };
+  const line = (key, label, kind, cat) => (
+    <tr key={key} className={cls(kind === 'all' && 'pm-all', kind === 'cat' && 'pm-cat')}>
+      <td className="nm">
+        {kind === 'cat' && <button className="pm-tg" onClick={() => setOpen((o) => ({ ...o, [cat]: !o[cat] }))}>{open[cat] ? '−' : '+'}</button>}
+        {kind === 'grp' && <span className="pm-ind" />}{label}
+      </td>
+      {cols.map((i) => <td key={i} className={cls('r', i === 0 && 'pm-fy')}>{M.f(val(key, i))}</td>)}
+    </tr>
+  );
+  const rows = [line('all', 'TOÀN BỘ', 'all')];
+  for (const c of PM_CATS) {
+    if (!Y.cells[0]['cat:' + c.k]) continue;
+    rows.push(line('cat:' + c.k, c.l, 'cat', c.k));
+    if (!open[c.k]) continue;
+    Object.keys(Y.groups).filter((g) => Y.groups[g] === c.k)
+      .sort((a, b) => (Y.cells[0]['grp:' + b].revenue - Y.cells[0]['grp:' + a].revenue))
+      .forEach((g) => rows.push(line('grp:' + g, g, 'grp')));
+  }
+  return (
+    <div className="card">
+      {head}
+      <div className="scroll-x">
+        <table className="tb tb-compact pm-tb">
+          <thead><tr><th>Nhóm hàng</th>{cols.map((i) => <th key={i} className={cls('r', i === 0 && 'pm-fy')}>{i === 0 ? 'FY ' + year : 'P' + i}</th>)}</tr></thead>
+          <tbody>{rows}</tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+const NO_FILTER = {};
+function ProductMixSection({ cur, cmp, range, cmpRange, cmpLabel = 'cùng kỳ tháng trước', cmpShort = 'CKTT', meta, filter, yearDays, yearBusy }) {
+  const f = filter || NO_FILTER;
+  const geo = !!(f.region || f.prov || f.city || f.am || f.store);
+  const s = useMemo(() => sliceOf(cur, meta, f), [cur, meta, f]);
+  const p = useMemo(() => sliceOf(cmp || { byStore: {}, days: {} }, meta, f), [cmp, meta, f]);
+  const [srcs, setSrcs] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const [cat, setCat] = useState('drink');
+  const [all, setAll] = useState(false);
+  useEffect(() => {
+    if (!geo) { setSrcs(null); return; }
+    let live = true;
+    setBusy(true); setErr('');
+    Promise.all([loadItemMix(range.from, range.to), cmpRange ? loadItemMix(cmpRange.from, cmpRange.to) : Promise.resolve(null)])
+      .then(([a, b]) => { if (live) setSrcs({ now: a, prev: b }); })
+      .catch((e) => { if (live) setErr(e.message); })
+      .finally(() => { if (live) setBusy(false); });
+    return () => { live = false; };
+  }, [geo, range.from, range.to, cmpRange && cmpRange.from, cmpRange && cmpRange.to]);
+
+  const groupByName = useMemo(() => {
+    const m = {};
+    for (const x of [cmp, cur]) for (const it of Object.values((x && x.byItem) || {})) if (it.group) m[it.name] = it.group;
+    return m;
+  }, [cur, cmp]);
+  const now = useMemo(() => {
+    const src = geo ? srcs && srcs.now : cur;
+    return src ? pmStats(pmItems(src, geo ? s.keep : null, groupByName), s.revenue, s.storeDays, s.nDays) : null;
+  }, [geo, srcs, cur, s, groupByName]);
+  const before = useMemo(() => {
+    const src = geo ? srcs && srcs.prev : cmp;
+    return src ? pmStats(pmItems(src, geo ? p.keep : null, groupByName), p.revenue, p.storeDays, p.nDays) : null;
+  }, [geo, srcs, cmp, p, groupByName]);
+
+  const year = +range.from.slice(0, 4);
+  const yearCard = <div className="c12"><PmYearCard yearDays={yearDays} year={year} busy={yearBusy} geo={geo} /></div>;
+  if (err) return <div className="dash"><div className="c12"><div className="banner"><b>Không tải được số món theo chi nhánh:</b>&nbsp;{err}</div></div>{yearCard}</div>;
+  if (!now) return <div className="dash"><div className="c12"><div className="card"><div className="empty">{busy ? 'Đang tải số món theo chi nhánh…' : 'Chưa có dữ liệu món.'}</div></div></div>{yearCard}</div>;
+  if (!now.qty) return <div className="dash"><div className="c12"><div className="card"><div className="empty">Kỳ này chưa có số bán món{geo ? ' cho bộ lọc đang bật' : ''}.</div></div></div>{yearCard}</div>;
+
+  const B = before || { groups: {}, cats: {}, rows: [], qty: 0, revenue: 0, nDays: 0, storeDays: 0 };
+  const share = (x, t) => (t ? x / t * 100 : null);
+  const perDay = (rev, n) => (n ? rev / n : null);
+  const grow = (a, b) => (a != null && b ? pctDiff(a, b) : null);
+  const dCell = (g, bad) => <td className={cls('r', g != null && ((g >= 0) !== !!bad ? 'up' : 'dn'))}>{g == null ? '—' : (g >= 0 ? '+' : '') + pct1(g)}</td>;
+  const line = (x, y, label, kind, key) => {
+    const sh = share(x.revenue, now.revenue), shB = y ? share(y.revenue, B.revenue) : null;
+    return (
+      <tr key={key} className={cls(kind === 'cat' && 'pm-cat', kind === 'all' && 'pm-all')}>
+        <td className="nm">{kind === 'grp' && <span className="pm-ind" />}{label}</td>
+        <td className="r">{money(x.qty)}</td><td className="r">{pct1(share(x.qty, now.qty))}</td>
+        <td className="r">{money(x.revenue)}</td><td className="r">{pct1(sh)}</td>
+        <td className="r">{now.storeDays ? fix(x.revenue / now.storeDays / 1e6, 2) : '—'}</td>
+        <td className="r">{y ? money(y.qty) : '—'}</td><td className="r">{y ? money(y.revenue) : '—'}</td>
+        <td className="r">{shB == null ? '—' : pct1(shB)}</td>
+        <td className={cls('r', shB != null && (sh - shB >= 0 ? 'up' : 'dn'))}>{shB == null ? '—' : pp1(sh - shB)}</td>
+        {dCell(grow(perDay(x.revenue, now.nDays), y ? perDay(y.revenue, B.nDays) : null))}
+      </tr>
+    );
+  };
+  const body = [];
+  const groupList = Object.values(now.groups);
+  for (const c of PM_CATS) {
+    const C = now.cats[c.k];
+    if (!C) continue;
+    body.push(line(C, B.cats[c.k], c.l, 'cat', 'c-' + c.k));
+    groupList.filter((g) => g.cat === c.k).sort((a, b) => b.revenue - a.revenue)
+      .forEach((g) => body.push(line(g, B.groups[g.name], g.name, 'grp', 'g-' + g.name)));
+  }
+  body.push(line(now, before ? B : null, 'TỔNG', 'all', 'all'));
+
+  /* Biểu đồ: tỉ trọng doanh thu từng nhóm kỳ này vs kỳ so sánh (12 nhóm lớn nhất). */
+  const top = groupList.slice().sort((a, b) => b.revenue - a.revenue).slice(0, 12);
+  const shareOption = {
+    ...ANIM,
+    grid: { left: 150, right: 54, top: 26, bottom: 6 },
+    tooltip: {
+      ...TIP, trigger: 'axis', axisPointer: { type: 'shadow', shadowStyle: { color: 'rgba(20,24,28,.04)' } },
+      formatter: (ps) => `<b>${ps[0].name}</b><br/>` + ps.map((x) => `${x.marker} ${x.seriesName} <b>${x.value == null ? '—' : pct1(x.value)}</b>`).join('<br/>'),
+    },
+    legend: { top: 0, right: 0, icon: 'roundRect', itemWidth: 11, itemHeight: 8, textStyle: { color: INK.mute, fontSize: 11, fontFamily: FONT } },
+    xAxis: { type: 'value', show: false },
+    yAxis: { type: 'category', inverse: true, data: top.map((g) => g.name), ...AXIS_STYLE, axisLine: { show: false }, splitLine: { show: false },
+      axisLabel: { ...AXIS_STYLE.axisLabel, color: INK.txt, fontSize: 11, width: 140, overflow: 'truncate' } },
+    series: [
+      { name: 'Kỳ này', type: 'bar', barMaxWidth: 14, barGap: '20%', itemStyle: { color: BRAND_HEX, borderRadius: [0, 4, 4, 0] },
+        label: { show: true, position: 'right', distance: 6, color: INK.txt, fontSize: 10.5, fontWeight: 600, fontFamily: FONT, formatter: (x) => pct1(x.value) },
+        data: top.map((g) => +share(g.revenue, now.revenue).toFixed(2)) },
+      { name: cmpLabel.charAt(0).toUpperCase() + cmpLabel.slice(1), type: 'bar', barMaxWidth: 14, itemStyle: { color: '#DCD8D3', borderRadius: [0, 4, 4, 0] },
+        data: top.map((g) => (B.groups[g.name] && B.revenue ? +share(B.groups[g.name].revenue, B.revenue).toFixed(2) : null)) },
+    ],
+  };
+  /* Ngành hàng: cột chồng 100% kỳ này / kỳ so sánh. */
+  const catKeys = PM_CATS.filter((c) => now.cats[c.k] || B.cats[c.k]);
+  const CAT_COLOR = { drink: '#B07D2B', topping: '#E9A86A', food: '#6FA84F', merch: '#4B2E22', other: INK.axis };
+  const catOption = {
+    ...ANIM,
+    grid: { left: 70, right: 16, top: 34, bottom: 10, containLabel: false },
+    tooltip: { ...TIP, trigger: 'axis', axisPointer: { type: 'shadow', shadowStyle: { color: 'rgba(20,24,28,.04)' } },
+      formatter: (ps) => `<b>${ps[0].name}</b><br/>` + ps.map((x) => `${x.marker} ${x.seriesName} <b>${pct1(x.value)}</b>`).join('<br/>') },
+    legend: { top: 0, left: 0, icon: 'circle', itemWidth: 8, itemHeight: 8, textStyle: { color: INK.mute, fontSize: 11, fontFamily: FONT } },
+    xAxis: { type: 'value', max: 100, show: false },
+    yAxis: { type: 'category', inverse: true, data: ['Kỳ này', before ? cmpLabel.charAt(0).toUpperCase() + cmpLabel.slice(1) : '—'], ...AXIS_STYLE,
+      axisLine: { show: false }, axisLabel: { ...AXIS_STYLE.axisLabel, color: INK.txt, fontSize: 11, width: 64, overflow: 'break' } },
+    series: catKeys.map((c) => ({
+      name: c.l, type: 'bar', stack: 'cat', barMaxWidth: 34, itemStyle: { color: CAT_COLOR[c.k] },
+      label: { show: true, color: c.k === 'drink' || c.k === 'merch' ? '#fff' : INK.txt, fontSize: 10.5, fontWeight: 700, fontFamily: FONT,
+        formatter: (x) => (x.value >= 4 ? pct1(x.value) : '') },
+      data: [now.cats[c.k] ? +share(now.cats[c.k].revenue, now.revenue).toFixed(2) : 0,
+        B.cats[c.k] && B.revenue ? +share(B.cats[c.k].revenue, B.revenue).toFixed(2) : 0],
+    })),
+  };
+
+  /* Bảng theo món của một ngành hàng (mặc định Đồ uống). */
+  const C = now.cats[cat] ? cat : (catKeys[0] || {}).k;
+  const items = now.rows.filter((r) => r.cat === C).sort((a, b) => b.qty - a.qty);
+  const itemsPrev = {};
+  for (const r of B.rows || []) if (r.cat === C) itemsPrev[r.name] = r;
+  const CT = now.cats[C] || { qty: 0, revenue: 0 };
+  const shown = all ? items : items.slice(0, 30);
+
+  return (
+    <>
+      <div className="kpi-row">
+        <Kpi label="Tổng SL · số lượng bán" value={unit(now.qty)} cur={now.qty} prev={before ? B.qty : null}
+          deltaLabel={'vs ' + cmpLabel} noPrevHint={'chưa có số ' + cmpLabel} />
+        <Kpi label="ADQ · SL/chi nhánh/ngày" value={now.storeDays ? fix(now.qty / now.storeDays, 1) : '—'}
+          cur={now.storeDays ? now.qty / now.storeDays : null} prev={before && B.storeDays ? B.qty / B.storeDays : null}
+          deltaLabel={'vs ' + cmpLabel} noPrevHint={'chưa có số ' + cmpLabel} />
+        <Kpi tint label="Đồ uống · % doanh thu" value={now.cats.drink ? pct1(share(now.cats.drink.revenue, now.revenue)) : '—'}
+          hint={before && B.cats.drink ? `${cmpLabel}: ${pct1(share(B.cats.drink.revenue, B.revenue))}` : null} />
+        <Kpi label="SP · giá bán TB/món (trước VAT)" value={now.qty ? unit(now.revenue / now.qty) : '—'}
+          cur={now.qty ? now.revenue / now.qty : null} prev={before && B.qty ? B.revenue / B.qty : null}
+          deltaLabel={'vs ' + cmpLabel} noPrevHint={'chưa có số ' + cmpLabel} />
+      </div>
+
+      <div className="dash">
+        <div className="c7">
+          <ChartCard title="Tỉ trọng doanh thu theo nhóm món" sub={`12 nhóm lớn nhất · kỳ này (nâu) so với ${cmpLabel} (xám)`}
+            height={barCardH(top.length, 30, 260, 440)} option={shareOption} empty={!top.length ? 'Chưa có dữ liệu.' : null} />
+        </div>
+        <div className="c5">
+          <ChartCard title="Cơ cấu ngành hàng" sub="Đồ uống · topping & gọi thêm · bánh & đồ ăn · merchandise — % doanh thu" height={200} option={catOption}
+            table={(
+              <table>
+                <thead><tr><th>Ngành hàng</th><th className="r">DT kỳ này</th><th className="r">%</th><th className="r">{cmpLabel}</th><th className="r">%</th></tr></thead>
+                <tbody>{catKeys.map((c) => (
+                  <tr key={c.k}><td>{c.l}</td>
+                    <td className="r">{now.cats[c.k] ? money(now.cats[c.k].revenue) : '—'}</td>
+                    <td className="r">{now.cats[c.k] ? pct1(share(now.cats[c.k].revenue, now.revenue)) : '—'}</td>
+                    <td className="r">{B.cats[c.k] ? money(B.cats[c.k].revenue) : '—'}</td>
+                    <td className="r">{B.cats[c.k] ? pct1(share(B.cats[c.k].revenue, B.revenue)) : '—'}</td></tr>
+                ))}</tbody>
+              </table>
+            )} />
+        </div>
+
+        <div className="c12">
+          <div className="card">
+            <div className="card-h">
+              <div><h3>Product mix theo nhóm món</h3>
+                <p>{now.nDays} ngày có dữ liệu · {cmpLabel}: {B.nDays} ngày{cmpRange ? ` (${dFull(cmpRange.from)} – ${dFull(cmpRange.to)})` : ''} · doanh thu trước VAT ·
+                  chênh lệch tỉ trọng tính bằng điểm % · tăng trưởng so doanh thu TB mỗi ngày · {cmpShort} = {cmpLabel}{busy ? ' · đang tải…' : ''}</p></div>
+            </div>
+            <div className="scroll-x">
+              <table className="tb tb-compact pm-tb">
+                <thead><tr>
+                  <th>Nhóm món</th><th className="r">SL</th><th className="r">% SL</th><th className="r">Doanh thu</th><th className="r">% DT</th>
+                  <th className="r">ADS (tr)</th><th className="r" title={'SL ' + cmpLabel}>SL {cmpShort}</th><th className="r" title={'Doanh thu ' + cmpLabel}>DT {cmpShort}</th><th className="r" title={'% DT ' + cmpLabel}>% DT {cmpShort}</th>
+                  <th className="r">Chênh lệch tỉ trọng</th><th className="r">Tăng trưởng DT TB/ngày</th>
+                </tr></thead>
+                <tbody>{body}</tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div className="c12">
+          <div className="card">
+            <div className="card-h">
+              <div><h3>{PM_CAT_LABEL[C] || 'Món'} theo món</h3>
+                <p>ADQ = SL / số ngày bán của từng chi nhánh · SP = giá bán TB (nghìn đ, trước VAT) · % trong ngành hàng · so với {cmpLabel}</p></div>
+              <div className="seg">
+                {catKeys.filter((c) => now.cats[c.k]).map((c) => (
+                  <button key={c.k} className={cls('seg-b', C === c.k && 'on')} onClick={() => { setCat(c.k); setAll(false); }}>{c.l}</button>
+                ))}
+              </div>
+            </div>
+            <div className="scroll-x">
+              <table className="tb tb-compact pm-tb">
+                <thead><tr><th>Món</th><th>Nhóm</th><th className="r">SL</th><th className="r">ADQ</th><th className="r">% SL</th><th className="r">DT (triệu)</th>
+                  <th className="r">% DT</th><th className="r">SP (nghìn đ)</th><th className="r" title={'SL ' + cmpLabel}>SL {cmpShort}</th><th className="r" title={'Tăng trưởng SL TB/ngày vs ' + cmpLabel}>vs {cmpShort}</th></tr></thead>
+                <tbody>
+                  <tr className="pm-all">
+                    <td className="nm">TỔNG {String(PM_CAT_LABEL[C] || '').toUpperCase()}</td><td />
+                    <td className="r">{money(CT.qty)}</td><td className="r">{now.storeDays ? fix(CT.qty / now.storeDays, 1) : '—'}</td>
+                    <td className="r">100,0%</td><td className="r">{fix(CT.revenue / 1e6, 1)}</td><td className="r">100,0%</td>
+                    <td className="r">{CT.qty ? fix(CT.revenue / CT.qty / 1e3, 1) : '—'}</td>
+                    <td className="r">{B.cats[C] ? money(B.cats[C].qty) : '—'}</td>{dCell(B.cats[C] ? grow(CT.qty / (now.nDays || 1), B.cats[C].qty / (B.nDays || 1)) : null)}
+                  </tr>
+                  {shown.map((r) => {
+                    const y = itemsPrev[r.name];
+                    return (
+                      <tr key={r.name}>
+                        <td className="nm" title={r.name}>{r.name}</td><td className="mute">{r.group}</td>
+                        <td className="r">{money(r.qty)}</td><td className="r">{now.storeDays ? fix(r.qty / now.storeDays, 1) : '—'}</td>
+                        <td className="r">{pct1(share(r.qty, CT.qty))}</td><td className="r">{fix(r.revenue / 1e6, 1)}</td>
+                        <td className="r">{pct1(share(r.revenue, CT.revenue))}</td><td className="r">{r.qty ? fix(r.revenue / r.qty / 1e3, 1) : '—'}</td>
+                        <td className="r">{y ? money(y.qty) : '—'}</td>{dCell(y ? grow(r.qty / (now.nDays || 1), y.qty / (B.nDays || 1)) : null)}
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+            {items.length > 30 && (
+              <div style={{ padding: '10px 18px' }}>
+                <button className="btn" onClick={() => setAll((v) => !v)}>{all ? 'Thu gọn' : `Xem đủ ${items.length} món`}</button>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {yearCard}
+      </div>
+    </>
+  );
+}
+
+/* =====================================================================
+   ADS & CƠ CẤU KÊNH THEO THÁNG / TUẦN
+   ---------------------------------------------------------------------
+   Cột chồng 100%: Dine-in (tại chỗ + mang về) · App Phê La · Delivery (các app giao hàng
+   còn lại) theo % doanh thu; đường ADS (triệu đ / chi nhánh / ngày) phía trên. Đọc d05Days
+   bản nhẹ của 14 tháng gần nhất (App.trend) nên lọc được theo miền / AM / chi nhánh.
+   Ngày chưa có tách nguồn đơn (dữ liệu Excel cũ) vẫn tính vào ADS, chỉ không vào % kênh.
+===================================================================== */
+const CH_COLOR = { dine: '#E9803A', app: '#6FA84F', dlv: '#4B2E22', ads: '#2F6DB5' };
+function channelBuckets(days, keep, mode, anchor, n = 14) {
+  const end = anchor > today() ? today() : anchor;
+  const keys = [];
+  if (mode === 'week') {
+    for (let i = n - 1; i >= 0; i--) keys.push(dAdd(weekStart(end), -7 * i));
+  } else {
+    let k = monthStart(end);
+    for (let i = 0; i < n; i++) { keys.unshift(k.slice(0, 7)); k = monthStart(dAdd(k, -1)); }
+  }
+  const at = {};
+  for (const k of keys) at[k] = { k, revenue: 0, sd: 0, dine: 0, app: 0, dlv: 0, split: 0, last: null };
+  for (const d of days || []) {
+    if (d.date > end) continue;
+    const b = at[mode === 'week' ? weekStart(d.date) : d.date.slice(0, 7)];
+    if (!b) continue;
+    let any = false;
+    for (const [id, st] of Object.entries(d.stores || {})) {
+      if (keep && !keep(id)) continue;
+      b.revenue += st.revenue || 0;
+      if (st.revenue > 0) { b.sd++; any = true; }
+      if (!st.et && !st.dlv) continue;
+      const app = (st.app && st.app.revenue) || 0;
+      b.dine += (st.et && st.et.revenue) || 0;
+      b.app += app;
+      b.dlv += ((st.dlv && st.dlv.revenue) || 0) - app;
+    }
+    if (any && (!b.last || d.date > b.last)) b.last = d.date;
+  }
+  return keys.map((k) => {
+    const b = at[k];
+    const split = b.dine + b.app + b.dlv;
+    const lastDay = mode === 'week' ? dAdd(k, 6) : monthEnd(k + '-01');
+    return {
+      ...b, split,
+      label: mode === 'week' ? dShort(k) : 'T' + +k.slice(5) + '/' + k.slice(2, 4),
+      partial: !!b.sd && lastDay > end,
+      ads: b.sd ? b.revenue / b.sd : null,
+      pDine: split ? b.dine / split * 100 : null, pApp: split ? b.app / split * 100 : null, pDlv: split ? b.dlv / split * 100 : null,
+    };
+  });
+}
+
+function channelMixOption(rows) {
+  const ads = rows.map((r) => (r.ads == null ? null : +(r.ads / 1e6).toFixed(1)));
+  const vals = ads.filter((v) => v != null);
+  const hi = vals.length ? Math.max(...vals) : 1, lo = vals.length ? Math.min(...vals) : 0;
+  const span = Math.max(hi - lo, hi * 0.08, 1);
+  const label = (r) => r.label + (r.partial ? '*' : '');
+  const bar = (key, name, color, txt) => ({
+    name, type: 'bar', stack: 'mix', barMaxWidth: 34, yAxisIndex: 0, itemStyle: { color },
+    label: { show: true, color: txt, fontSize: 10, fontWeight: 700, fontFamily: FONT, formatter: (p) => (p.value >= 3 ? Math.round(p.value) + '%' : '') },
+    data: rows.map((r) => ({ value: r[key] == null ? null : +r[key].toFixed(1), itemStyle: { color, opacity: r.partial ? 0.62 : 1 } })),
+  });
+  return {
+    ...ANIM,
+    grid: { left: 44, right: 14, top: 18, bottom: 54 },
+    tooltip: {
+      ...TIP, trigger: 'axis', axisPointer: { type: 'shadow', shadowStyle: { color: 'rgba(20,24,28,.04)' } },
+      formatter: (ps) => {
+        const r = rows[ps[0].dataIndex];
+        return `<b>${label(r)}</b>${r.partial ? ' <span style="color:#898781">(đang chạy)</span>' : ''}<br/>`
+          + `ADS <b>${r.ads == null ? '—' : fix(r.ads / 1e6, 1) + ' tr'}</b> · ${money(r.sd)} ngày bán<br/>`
+          + `Doanh thu <b>${money(r.revenue)} đ</b><br/>`
+          + (r.split ? [['Dine-in', r.pDine, r.dine, CH_COLOR.dine], ['App Phê La', r.pApp, r.app, CH_COLOR.app], ['Delivery', r.pDlv, r.dlv, CH_COLOR.dlv]]
+            .map(([n, pc, v, c]) => `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${c};margin-right:6px"></span>${n} <b>${pct1(pc)}</b> · ${unit(v)}`).join('<br/>')
+            : '<span style="color:#898781">chưa có tách nguồn đơn</span>');
+      },
+    },
+    legend: { bottom: 0, left: 'center', icon: 'circle', itemWidth: 9, itemHeight: 9, itemGap: 18,
+      data: ['Dine-in', 'App Phê La', 'Delivery', 'ADS'], textStyle: { color: INK.mute, fontSize: 11.5, fontFamily: FONT } },
+    xAxis: { type: 'category', data: rows.map(label), ...AXIS_STYLE, splitLine: { show: false }, axisLabel: { ...AXIS_STYLE.axisLabel, interval: 0, fontSize: 10.5 } },
+    yAxis: [
+      { type: 'value', min: 0, max: 175, interval: 50, ...AXIS_STYLE, axisLine: { show: false },
+        axisLabel: { ...AXIS_STYLE.axisLabel, formatter: (v) => (v <= 100 ? v + '%' : '') },
+        splitLine: { lineStyle: { color: INK.grid } } },
+      { type: 'value', show: false, min: lo - span * 3.1, max: hi + span * 0.45 },
+    ],
+    series: [
+      bar('pDine', 'Dine-in', CH_COLOR.dine, '#fff'),
+      bar('pApp', 'App Phê La', CH_COLOR.app, '#fff'),
+      bar('pDlv', 'Delivery', CH_COLOR.dlv, '#fff'),
+      { name: 'ADS', type: 'line', yAxisIndex: 1, symbol: 'circle', symbolSize: 6, connectNulls: true,
+        lineStyle: { width: 2, color: CH_COLOR.ads }, itemStyle: { color: CH_COLOR.ads },
+        label: { show: true, position: 'top', distance: 6, color: CH_COLOR.ads, fontSize: 11, fontWeight: 700, fontFamily: FONT, formatter: (p) => fix(p.value, 1) },
+        data: ads },
+    ],
+  };
+}
+
+function ChannelMixCard({ days, keep, anchor, busy, mode: mode0 = 'month', scope, height = 340 }) {
+  const [mode, setMode] = useState(mode0);
+  const rows = useMemo(() => channelBuckets(days, keep, mode, anchor), [days, keep, mode, anchor]);
+  const has = rows.some((r) => r.sd);
+  const first = rows[0], last = rows[rows.length - 1];
+  return (
+    <ChartCard
+      title={`ADS & cơ cấu kênh theo ${mode === 'week' ? 'tuần' : 'tháng'}${scope ? ' · ' + scope : ''}`}
+      sub={`${rows.length} ${mode === 'week' ? 'tuần' : 'tháng'}, ${first.label} – ${last.label}${last.partial ? ' (* đang chạy)' : ''} · cột = % doanh thu theo kênh, đường = ADS (triệu đ/chi nhánh/ngày)`}
+      height={height}
+      option={channelMixOption(rows)}
+      extra={(
+        <div className="seg">
+          {[['month', 'Tháng'], ['week', 'Tuần']].map(([k, l]) => <button key={k} className={cls('seg-b', mode === k && 'on')} onClick={() => setMode(k)}>{l}</button>)}
+        </div>
+      )}
+      empty={!has ? (busy || !days ? 'Đang tải số liệu 14 tháng…' : 'Chưa có dữ liệu.') : null}
+      table={(
+        <table>
+          <thead><tr><th>{mode === 'week' ? 'Tuần từ' : 'Tháng'}</th><th className="r">ADS</th><th className="r">Dine-in</th><th className="r">App Phê La</th>
+            <th className="r">Delivery</th><th className="r">Doanh thu</th><th className="r">Ngày bán (CH×ngày)</th></tr></thead>
+          <tbody>{rows.map((r) => (
+            <tr key={r.k}><td>{r.label}{r.partial ? '*' : ''}</td>
+              <td className="r">{r.ads == null ? '—' : money(r.ads) + ' đ'}</td>
+              <td className="r">{r.pDine == null ? '—' : pct1(r.pDine)}</td><td className="r">{r.pApp == null ? '—' : pct1(r.pApp)}</td>
+              <td className="r">{r.pDlv == null ? '—' : pct1(r.pDlv)}</td>
+              <td className="r">{money(r.revenue)} đ</td><td className="r">{money(r.sd)}</td></tr>
+          ))}</tbody>
+        </table>
+      )}
+    />
+  );
+}
+
+/* =====================================================================
+   THEO MIỀN
+   ---------------------------------------------------------------------
+   So 3 miền với nhau (doanh thu, tỉ trọng, ADS vs target, AOV, kênh), rồi chọn 1 miền để
+   xem như một zone: từng chi nhánh, nguồn đơn, ADS & kênh theo tháng, tỉnh/TP & AM trong
+   miền, product mix và CSKH của miền. So sánh: cùng kỳ tháng trước (như Summary).
+===================================================================== */
+function RegionPage({ data }) {
+  const { cur, range, storesMeta, targets } = data;
+  const mom = data.mom || { byStore: {}, days: {} };
+  const momRange = data.momRange || range;
+  const meta = useMemo(() => { const m = {}; for (const s of storesMeta || []) m[s.id] = s; return m; }, [storesMeta]);
+  const regionOf = useCallback((m) => m.region || UNASSIGNED, []);
+
+  const tgtFrom = monthStart(range.from), tgtTo = monthEnd(range.to);
+  const tgtDays = dDiff(tgtFrom, tgtTo) + 1;
+  const targetByStore = useMemo(() => {
+    const months = new Set();
+    for (let k = tgtFrom; k <= tgtTo; k = dAdd(monthEnd(k), 1)) months.add(k.slice(0, 7));
+    const m = {};
+    for (const t of targets || []) if (months.has(t.year + '-' + pad2(t.month))) m[t.storeId] = (m[t.storeId] || 0) + (t.target || 0);
+    return m;
+  }, [targets, tgtFrom, tgtTo]);
+
+  const all = useMemo(() => sliceOf(cur, meta, {}), [cur, meta]);
+  const allMom = useMemo(() => sliceOf(mom, meta, {}), [mom, meta]);
+  const rows = useMemo(() => {
+    const momBy = {};
+    for (const r of aggDim(allMom.stores, meta, regionOf, null, allMom.nDays, tgtDays)) momBy[r.name] = r;
+    const order = (n) => { const i = REGIONS.indexOf(n); return i < 0 ? 9 : i; };
+    return aggDim(all.stores, meta, regionOf, targetByStore, all.nDays, tgtDays)
+      .filter((r) => r.revenue > 0 || r.target > 0)
+      .map((r) => ({
+        ...r, mom: momBy[r.name] || null, prev: momBy[r.name] || null,
+        share: all.revenue ? r.revenue / all.revenue * 100 : 0,
+        achieve: r.target ? r.revenue / r.target * 100 : null,
+        dShare: r.bills ? r.dBills / r.bills * 100 : null,
+      }))
+      .sort((a, b) => order(a.name) - order(b.name));
+  }, [all, allMom, meta, regionOf, targetByStore, tgtDays]);
+
+  const [pick, setPick] = useState('');
+  const byRev = rows.slice().sort((a, b) => b.revenue - a.revenue);
+  const region = pick && rows.some((r) => r.name === pick) ? pick : (byRev[0] || {}).name;
+  const filter = useMemo(() => (region ? { region } : {}), [region]);
+  const slice = useMemo(() => sliceOf(cur, meta, filter), [cur, meta, filter]);
+  const momSlice = useMemo(() => sliceOf(mom, meta, filter), [mom, meta, filter]);
+
+  /* Tỉnh/TP và AM trong miền đang chọn */
+  const dims = useMemo(() => [
+    { k: 'city', label: 'Tỉnh/TP', keyOf: (m) => m.city || UNASSIGNED, width: 96 },
+    { k: 'am', label: 'AM', keyOf: (m) => m.am || UNASSIGNED, width: 96 },
+  ].map((d) => {
+    const momBy = {};
+    for (const r of aggDim(momSlice.stores, meta, d.keyOf, null, momSlice.nDays, tgtDays)) momBy[r.name] = r;
+    const tgt = {};
+    for (const [id, v] of Object.entries(targetByStore)) if (slice.keep(id)) tgt[id] = v;
+    return { ...d, rows: aggDim(slice.stores, meta, d.keyOf, tgt, slice.nDays, tgtDays).map((r) => ({ ...r, mom: momBy[r.name] || null })).sort((a, b) => b.revenue - a.revenue) };
+  }), [slice, momSlice, meta, targetByStore, tgtDays]);
+
+  /* Doanh thu theo ngày của từng miền */
+  const dayKeys = useMemo(() => { const out = []; for (let k = range.from; k <= range.to; k = dAdd(k, 1)) out.push(k); return out; }, [range]);
+  const dailyOption = useMemo(() => {
+    const series = rows.map((r) => {
+      const keep = (id) => regionOf(meta[id] || {}) === r.name;
+      return {
+        name: r.name, type: 'line', smooth: 0.3, symbol: 'circle', symbolSize: 5, showSymbol: dayKeys.length <= 16,
+        lineStyle: { width: 2.2, color: REGION_COLOR[r.name] || INK.axis }, itemStyle: { color: REGION_COLOR[r.name] || INK.axis },
+        data: dayKeys.map((k) => { const d = cur.days[k]; if (!d) return null; let v = 0; for (const [id, st] of Object.entries(d.stores || {})) if (keep(id)) v += st.revenue || 0; return v; }),
+      };
+    });
+    return {
+      ...ANIM,
+      grid: { left: 52, right: 18, top: 30, bottom: 30 },
+      tooltip: { ...TIP, trigger: 'axis', axisPointer: { type: 'line', lineStyle: { color: INK.axis, width: 1 } },
+        formatter: (ps) => `<b>${dFull(dayKeys[ps[0].dataIndex])}</b> · ${wdOf(dayKeys[ps[0].dataIndex])}<br/>` + ps.map((p) => `${p.marker} ${p.seriesName} <b>${p.value == null ? '—' : money(p.value) + ' đ'}</b>`).join('<br/>') },
+      legend: { top: 0, right: 0, icon: 'roundRect', itemWidth: 12, itemHeight: 3, textStyle: { color: INK.mute, fontSize: 11, fontFamily: FONT } },
+      xAxis: { type: 'category', data: dayKeys.map(dShort), boundaryGap: false, ...AXIS_STYLE, splitLine: { show: false } },
+      yAxis: { type: 'value', ...AXIS_STYLE, axisLine: { show: false }, axisLabel: { ...AXIS_STYLE.axisLabel, formatter: unit } },
+      series,
+    };
+  }, [rows, dayKeys, cur, meta, regionOf]);
+
+  const shareOption = useMemo(() => ({
+    ...ANIM,
+    tooltip: { ...TIP, trigger: 'item', formatter: (p) => `<b>${p.name}</b><br/>Doanh thu <b>${money(p.value)} đ</b><br/>Tỉ trọng <b>${pct1(p.percent)}</b>` },
+    legend: { bottom: 0, left: 'center', icon: 'circle', itemWidth: 8, itemHeight: 8, textStyle: { color: INK.mute, fontSize: 11, fontFamily: FONT } },
+    series: [{
+      type: 'pie', radius: ['46%', '72%'], center: ['50%', '45%'], itemStyle: { borderColor: '#fff', borderWidth: 2 },
+      label: { show: true, formatter: (p) => pct1(p.percent), color: INK.txt, fontSize: 11.5, fontWeight: 700, fontFamily: FONT },
+      data: rows.map((r) => ({ name: r.name, value: Math.round(r.revenue), itemStyle: { color: REGION_COLOR[r.name] || INK.axis } })),
+    }],
+  }), [rows]);
+
+  if (!cur.bills) return <div className="empty">Chưa có dữ liệu cho {rangeLabel(range)}.</div>;
+  if (!rows.length) return <div className="empty">Chưa gán miền cho chi nhánh nào — vào tab Chi nhánh để gán Region.</div>;
+
+  const money2 = (v) => money(v) + ' đ';
+  const U = (v) => <span title={money2(v)}>{unit(v)}</span>;
+  const delta = (g) => <td className={cls('r', g != null && (g >= 0 ? 'up' : 'dn'))}>{g == null ? '—' : (g >= 0 ? '+' : '') + pct1(g)}</td>;
+  const dimTable = (d) => (
+    <table>
+      <thead><tr><th>{d.label}</th><th className="r">Doanh thu</th><th className="r">ADS</th><th className="r">ADS target</th><th className="r">Đạt</th>
+        <th className="r">ADS CKTT</th><th className="r">vs CKTT</th><th className="r">AOV</th></tr></thead>
+      <tbody>{d.rows.map((r) => (
+        <tr key={r.name}><td>{r.name}</td><td className="r">{money2(r.revenue)}</td><td className="r">{money2(r.ads)}</td>
+          <td className="r">{r.adsTarget ? money2(r.adsTarget) : '—'}</td><td className="r">{r.adsTarget ? pct1(r.ads / r.adsTarget * 100) : '—'}</td>
+          <td className="r">{r.mom && r.mom.ads ? money2(r.mom.ads) : '—'}</td>{delta(r.mom && r.mom.ads ? pctDiff(r.ads, r.mom.ads) : null)}
+          <td className="r">{money2(r.aov)}</td></tr>
+      ))}</tbody>
+    </table>
+  );
+  const dimH = barCardH(Math.max(...dims.map((d) => d.rows.length), 1), 40, 240, 520);
+
+  return (
+    <>
+      {/* ============ 1. SO SÁNH CÁC MIỀN ============ */}
+      <Section n="1" title="So sánh các miền" nav="So sánh miền" sub={`${rangeLabel(range)} · so với cùng kỳ tháng trước ${dFull(momRange.from)} – ${dFull(momRange.to)} · target là target tháng`} />
+      <div className="dash">
+        <div className="c12">
+          <div className="card">
+            <div className="card-h"><div><h3>Bảng tổng hợp theo miền</h3><p>Bấm tên miền để xem chi tiết bên dưới · B = tỷ, M = triệu, K = nghìn đ · rê chuột vào số để xem đủ</p></div></div>
+            <div className="scroll-x">
+              <table className="tb tb-compact pm-tb">
+                <thead><tr><th>Miền</th><th className="r">Chi nhánh</th><th className="r">Doanh thu</th><th className="r">Tỉ trọng</th><th className="r">vs CKTT</th>
+                  <th className="r">Target tháng</th><th className="r">Đạt</th><th className="r">ADS</th><th className="r">ADS target</th><th className="r">ADS vs CKTT</th>
+                  <th className="r">TC</th><th className="r">AOV</th><th className="r">AOV-ET</th><th className="r">AOV-D</th><th className="r">% TC giao hàng</th></tr></thead>
+                <tbody>{rows.map((r) => (
+                  <tr key={r.name} className={cls(r.name === region && 'pm-cat')} style={{ cursor: 'pointer' }} onClick={() => setPick(r.name)}>
+                    <td><span className="dot" style={{ background: REGION_COLOR[r.name] || INK.axis }} /> <b>{r.name}</b></td>
+                    <td className="r">{r.sRev}</td><td className="r">{U(r.revenue)}</td><td className="r">{pct1(r.share)}</td>
+                    {delta(r.mom && r.mom.revenue ? pctDiff(r.revenue, r.mom.revenue) : null)}
+                    <td className="r">{r.target ? U(r.target) : '—'}</td><td className="r">{r.achieve == null ? '—' : pct1(r.achieve)}</td>
+                    <td className="r">{U(r.ads)}</td><td className="r">{r.adsTarget ? U(r.adsTarget) : '—'}</td>
+                    {delta(r.mom && r.mom.ads ? pctDiff(r.ads, r.mom.ads) : null)}
+                    <td className="r">{money(r.bills)}</td><td className="r">{U(r.aov)}</td>
+                    <td className="r">{r.aovET == null ? '—' : U(r.aovET)}</td><td className="r">{r.aovD == null ? '—' : U(r.aovD)}</td>
+                    <td className="r">{r.dShare == null ? '—' : pct1(r.dShare)}</td>
+                  </tr>
+                ))}</tbody>
+                <tfoot><tr><td>Toàn chuỗi</td><td className="r">{all.nStores}</td><td className="r">{U(all.revenue)}</td><td className="r">100,0%</td>
+                  {delta(allMom.revenue ? pctDiff(all.revenue, allMom.revenue) : null)}
+                  <td className="r">{U(rows.reduce((a, r) => a + r.target, 0))}</td>
+                  <td className="r">{rows.reduce((a, r) => a + r.target, 0) ? pct1(all.revenue / rows.reduce((a, r) => a + r.target, 0) * 100) : '—'}</td>
+                  <td className="r">{U(all.ads)}</td><td /><td className="r" />
+                  <td className="r">{money(all.tc)}</td><td className="r">{U(all.aov)}</td>
+                  <td className="r">{all.aovET == null ? '—' : U(all.aovET)}</td><td className="r">{all.aovD == null ? '—' : U(all.aovD)}</td><td /></tr></tfoot>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div className="c4">
+          <ChartCard title="ADS theo miền" sub="Nâu = thực tế · xám = target · xanh = cùng kỳ tháng trước · bấm để chọn miền"
+            height={barCardH(rows.length, 46, 240, 320)}
+            option={cmpBarOption(rows, { value: (r) => r.ads, base: (r) => r.adsTarget, valueName: 'ADS thực tế', baseName: 'ADS target', labelWidth: 78,
+              extra: { name: 'Cùng kỳ tháng trước', value: (r) => (r.mom ? r.mom.ads : 0) } })}
+            onClick={(p) => setPick(rows[rows.length - 1 - p.dataIndex].name)} />
+        </div>
+        <div className="c4">
+          <ChartCard title="Tỉ trọng doanh thu" sub="Phần mỗi miền trong doanh thu toàn chuỗi" height={barCardH(rows.length, 46, 240, 320)} option={shareOption}
+            onClick={(p) => setPick(p.name)} />
+        </div>
+        <div className="c4">
+          <ChartCard title="AOV theo miền" sub="AOV chung / tại chỗ + mang về (ET) / giao hàng (D)" height={barCardH(rows.length, 46, 240, 320)}
+            option={aovDimOption(rows, 78, 'cùng kỳ tháng trước')} onClick={(p) => setPick(rows[rows.length - 1 - p.dataIndex].name)} />
+        </div>
+        <div className="c12">
+          <ChartCard title="Doanh thu theo ngày từng miền" sub={rangeLabel(range)} height={300} option={dailyOption} />
+        </div>
+      </div>
+
+      {/* ============ 2. CHI TIẾT MIỀN ============ */}
+      <Section n="2" title={`${region} — tổng quan & chi nhánh`} nav="Chi tiết miền" sub="Số của cả miền và từng chi nhánh trong miền, nguồn đơn & kênh app — so với cùng kỳ tháng trước" />
+      <div className="flt" style={{ border: 0, padding: '0 0 12px' }}>
+        <span className="hint">Đang xem chi tiết:</span>
+        <div className="seg">
+          {rows.map((r) => <button key={r.name} className={cls('seg-b', region === r.name && 'on')} onClick={() => setPick(r.name)}>{r.name}</button>)}
+        </div>
+      </div>
+      <ZoneSection cur={cur} mom={mom} meta={meta} momRange={momRange} range={range} fixedDim="region" fixedZone={region} />
+
+      {/* ============ 3. ADS & KÊNH ============ */}
+      <Section n="3" title={`ADS & cơ cấu kênh — ${region}`} nav="ADS & kênh" sub="14 tháng gần nhất (hoặc 14 tuần): % doanh thu Dine-in / App Phê La / Delivery và ADS của miền" />
+      <div className="dash">
+        <div className="c12"><ChannelMixCard days={data.trendDays} keep={slice.keep} anchor={range.to} busy={data.trendBusy} scope={region} /></div>
+      </div>
+
+      {/* ============ 4. TỈNH/TP & AM ============ */}
+      <Section n="4" title={`Tỉnh/TP & AM — ${region}`} nav="Tỉnh/TP & AM" sub="ADS thực tế so với ADS target và cùng kỳ tháng trước của từng tỉnh/TP, từng AM trong miền" />
+      <div className="dash">
+        {dims.map((d) => (
+          <div className="c6" key={d.k}>
+            <ChartCard title={`ADS theo ${d.label}`} sub="Nâu = thực tế · xám = target · xanh = cùng kỳ tháng trước" height={dimH}
+              option={cmpBarOption(d.rows, { value: (r) => r.ads, base: (r) => r.adsTarget, valueName: 'ADS thực tế', baseName: 'ADS target', labelWidth: d.width,
+                extra: { name: 'Cùng kỳ tháng trước', value: (r) => (r.mom ? r.mom.ads : 0) } })}
+              empty={!d.rows.length ? 'Chưa có dữ liệu.' : null} table={dimTable(d)} />
+          </div>
+        ))}
+      </div>
+
+      {/* ============ 5. PRODUCT MIX ============ */}
+      <Section n="5" title={`Product mix — ${region}`} nav="Product mix" sub="Nhóm món · ngành hàng · từng món của miền, so với cùng kỳ tháng trước" />
+      <ProductMixSection cur={cur} cmp={mom} range={range} cmpRange={momRange} meta={meta} filter={filter}
+        yearDays={data.yearDays} yearBusy={data.yearBusy} />
+
+      {/* ============ 6. CUSTOMER SERVICE ============ */}
+      <Section n="6" title={`Customer Service — ${region}`} nav="Customer Service" sub="Phiếu CSKH của các chi nhánh trong miền, so với cùng kỳ tháng trước" />
+      <CSSection cur={cur} cmpSales={mom} range={range} cmpRange={momRange} cmpLabel="cùng kỳ tháng trước"
+        storesMeta={storesMeta} csStoreMap={data.csStoreMap} keep={slice.keep} geoFilter
+        onGoTickets={data.goPage ? () => data.goPage('tickets') : null} />
+    </>
+  );
+}
+
 const PAGES = [
-  { k: 'overview', l: 'Summary', s: 'Summary', ic: Ic.gauge, g: 'Bán hàng', usesRange: true, usesYear: true, t: ['Summary', ''], C: OverviewPage },
-  { k: 'weekly', l: 'Weekly Report', s: 'Weekly', ic: Ic.cal, g: 'Bán hàng', usesWeek: true, usesYear: true, t: ['Weekly Report', ''], C: WeeklyPage },
+  { k: 'overview', l: 'Summary', s: 'Summary', ic: Ic.gauge, g: 'Bán hàng', usesRange: true, usesYear: true, usesTrend: true, t: ['Summary', ''], C: OverviewPage },
+  { k: 'weekly', l: 'Weekly Report', s: 'Weekly', ic: Ic.cal, g: 'Bán hàng', usesWeek: true, usesYear: true, usesTrend: true, t: ['Weekly Report', ''], C: WeeklyPage },
+  { k: 'region', l: 'Theo miền', s: 'Miền', ic: Ic.pin, g: 'Bán hàng', usesRange: true, usesYear: true, usesTrend: true, t: ['Theo miền', 'So sánh Miền Bắc · Miền Trung · Miền Nam, rồi xem chi tiết từng miền'], C: RegionPage },
   { k: 'stores', l: 'Cửa hàng', s: 'Cửa hàng', ic: Ic.store, g: 'Bán hàng', usesRange: true, t: ['Bảng cửa hàng', 'Xếp hạng toàn bộ cửa hàng theo khoảng ngày đang chọn'], C: StoresPage },
   { k: 'data', l: 'Data', s: 'Data', ic: Ic.table, g: 'Dữ liệu', usesRange: true, t: ['Data', 'Đã nạp tới đâu, ngày nào thiếu — và bảng từng dòng để đối soát'], C: DataPage },
   { k: 'tickets', l: 'Ticket Complain', s: 'Ticket', ic: Ic.chat, g: 'Dữ liệu', t: ['Ticket Complain', 'Nạp phiếu CSKH và xem đã nạp những ngày nào — phân tích ở mục Customer Service của Summary / Weekly'], C: TicketPage },
@@ -7028,11 +7880,27 @@ function App() {
     let live = true;
     setYearData({ year: yearOf, days: null, busy: true });
     const to = yearOf + '-12-31';
-    loadDaysLite(yearOf + '-01-01', to > today() ? today() : to)
+    loadMonthsLite(yearOf + '-01-01', to > today() ? today() : to)
       .then((docs) => { if (live) setYearData({ year: yearOf, days: docs, busy: false }); })
       .catch(() => { if (live) setYearData({ year: yearOf, days: [], busy: false }); });
     return () => { live = false; };
   }, [user, page, yearOf]);
+
+  /* 14 tháng gần nhất tính tới ngày cuối của kỳ đang xem - biểu đồ ADS & cơ cấu kênh. */
+  const [trend, setTrend] = useState({ key: null, days: null, busy: false });
+  const trendTo = range.to > today() ? today() : range.to;
+  const trendFrom = (() => { let k = monthStart(trendTo); for (let i = 0; i < 13; i++) k = monthStart(dAdd(k, -1)); return k; })();
+  useEffect(() => {
+    if (!user || !PAGES.find(x => x.k === page && x.usesTrend)) return;
+    const key = trendFrom + '_' + trendTo;
+    if (trend.key === key && trend.days) return;
+    let live = true;
+    setTrend({ key, days: null, busy: true });
+    loadMonthsLite(trendFrom, trendTo)
+      .then((docs) => { if (live) setTrend({ key, days: docs, busy: false }); })
+      .catch(() => { if (live) setTrend({ key, days: [], busy: false }); });
+    return () => { live = false; };
+  }, [user, page, trendFrom, trendTo]);
 
   const saveStores = useCallback(async (list, newLists) => {
     if (LOCAL || (!list.length && !newLists)) return;
@@ -7140,7 +8008,8 @@ function App() {
             : (cur.usesMonth || cur.usesRange || cur.usesWeek) && !data ? <div className="empty">Đang tải số liệu…</div>
               : <Body data={{ ...data, storesMeta, targets, saveStores, saveTargets, metaBusy, lists, reload: load, reloadMeta: loadMeta, goPage: setPage, csStoreMap: csCfg.map, csCoverage: csCfg.coverage,
                 colMonths: colCfg.months, colStoreMap: colCfg.map,
-                yearDays: yearData.year === yearOf ? stripHidden(yearData.days, hiddenIds) : null, yearBusy: yearData.busy }} />}
+                yearDays: yearData.year === yearOf ? stripHidden(yearData.days, hiddenIds) : null, yearBusy: yearData.busy,
+                trendDays: trend.key === trendFrom + '_' + trendTo ? stripHidden(trend.days, hiddenIds) : null, trendBusy: trend.busy }} />}
         </div>
       </div>
       {fresh && <UpdateBar onClose={hideFresh} />}
