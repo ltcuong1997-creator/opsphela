@@ -7711,7 +7711,7 @@ function useQcStoreOf(storesMeta, qcStoreMap) {
 }
 
 /* Một tháng phiếu -> 1 dòng / cửa hàng: QC Store (TB các phiếu QSC trong tháng), Cam lần 1, 2, 3…
-   noZero: coi phiếu 0 điểm là chưa chấm (bỏ khỏi trung bình). */
+   0 điểm = điểm liệt (tính vào trung bình); noZero: xem thử điểm TB khi bỏ các phiếu liệt. */
 function qcStoreRows(month, storeOf, meta, regionOfArea, noZero) {
   const m = {};
   for (const r of (month && month.rows) || []) {
@@ -7817,7 +7817,7 @@ function QCSection({ storesMeta, qcMonths, qcStoreMap, range, keep, geoFilter, f
       <div className="card-h"><div><h3>{title}</h3><p>Điểm TB của các cửa hàng có phiếu · xếp QC Store từ thấp lên · cột "vs" = chênh điểm so với {pl || 'tháng trước'}</p></div></div>
       <div className="scroll-x" style={{ maxHeight: 440, overflowY: 'auto' }}><table className="tb tb-compact pm-tb">
         <thead><tr><th>{head}</th><th className="r">CH</th><th className="r">QC Store</th><th className="r">vs</th><th className="r">Cam lần 1</th><th className="r">Cam lần 2</th>
-          <th className="r">Cam TB</th><th className="r">vs</th><th className="r">Phiếu 0 điểm</th></tr></thead>
+          <th className="r">Cam TB</th><th className="r">vs</th><th className="r">Điểm liệt</th></tr></thead>
         <tbody>{data.map((g) => (
           <tr key={g.name}><td style={{ fontWeight: 600 }}>{REGION_COLOR[g.name] && <span className="dot" style={{ background: REGION_COLOR[g.name] }} />} {g.name}</td><td className="r">{g.n}</td>
             <QcCell v={g.qcStore} title={g.nQsc + ' CH có phiếu QSC'} /><QcDelta v={qcDiff(g.qcStore, g.prev && g.prev.qcStore)} />
@@ -7844,7 +7844,7 @@ function QCSection({ storesMeta, qcMonths, qcStoreMap, range, keep, geoFilter, f
           </div>
         )}
         <label className="hint" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, cursor: 'pointer' }}>
-          <input type="checkbox" checked={noZero} onChange={(e) => setNoZero(e.target.checked)} /> Bỏ phiếu 0 điểm khỏi điểm TB
+          <input type="checkbox" checked={noZero} onChange={(e) => setNoZero(e.target.checked)} /> Xem điểm TB khi bỏ phiếu điểm liệt (0 điểm)
         </label>
         <span className="hint">{ym !== wantYm && ym ? `Chưa có điểm ${ymLabel(wantYm)} — đang xem ${ymLabel(ym)} · ` : ''}{geoFilter ? 'theo bộ lọc chi nhánh/miền của trang · ' : ''}so với {pl || '—'}</span>
       </div>
@@ -7854,7 +7854,7 @@ function QCSection({ storesMeta, qcMonths, qcStoreMap, range, keep, geoFilter, f
         <Kpi label="QC Cam lần 1 · điểm TB" value={qcFmt(A.cam1)} hint={vsHint(A.cam1, P.cam1)} />
         <Kpi label="QC Cam lần 2 · điểm TB" value={qcFmt(A.cam2)} hint={vsHint(A.cam2, P.cam2, A.cam2 == null ? 'chưa có lần chấm thứ 2' : null)} />
         <Kpi tint="blue" label="Cửa hàng đã chấm" value={`${A.nQsc} QSC · ${A.nCam} Cam`}
-          hint={<span className="mute">{A.n} cửa hàng · {A.cards} phiếu{A.zeros ? <> · <b className="dn">{A.zeros} phiếu 0 điểm</b> {noZero ? '(đã bỏ khỏi TB)' : '(đang tính vào TB)'}</> : ''}</span>} />
+          hint={<span className="mute">{A.n} cửa hàng · {A.cards} phiếu{A.zeros ? <> · <b className="dn">{A.zeros} phiếu điểm liệt</b> {noZero ? '(đã bỏ khỏi TB)' : '(đang tính vào TB)'}</> : ''}</span>} />
       </div>
 
       <div className="dash">
@@ -7997,7 +7997,7 @@ function QcPage({ data }) {
                 return (
                   <div key={x.ym}>
                     <b>{ymLabel(x.ym)}</b>: {x.rows.length} phiếu — {cnt(x.rows, 'qsc')} QSC, {cnt(x.rows, 'cam')} Camera · {new Set(x.rows.map((r) => r.name)).size} cửa hàng
-                    {z ? <span className="dn"> · {z} phiếu 0 điểm</span> : ''}
+                    {z ? <span className="dn"> · {z} phiếu điểm liệt (0 điểm)</span> : ''}
                     {un.size ? <span className="dn"> · chưa ghép: {[...un].join(', ')}</span> : ''}
                     {byKey[x.ym] ? <span className="dn"> · đã nạp lúc {stamp(byKey[x.ym].at)} ({byKey[x.ym].n} phiếu) — lưu sẽ thay thế</span> : ''}
                   </div>
