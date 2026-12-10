@@ -542,6 +542,10 @@ table.tb.tb-compact tr.row-off td.nm{text-decoration:line-through}
 }
 /* Hàng lọc: một hàng duy nhất phía trên mọi biểu đồ, không nhét filter vào từng thẻ */
 .fbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px;min-height:30px}
+.fsel{display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 12px;border-radius:99px;background:var(--card);box-shadow:var(--sh-1);font-size:12.5px;font-weight:600;cursor:pointer}
+.fsel small{color:var(--txt-3);font-weight:600}
+.fsel select{border:0;background:transparent;font:inherit;font-weight:700;color:var(--txt);max-width:190px;padding:2px 4px;cursor:pointer;outline:none}
+.fsel.on{background:var(--brand-wash);box-shadow:inset 0 0 0 1.5px var(--brand)}
 .chip{display:inline-flex;align-items:center;gap:7px;padding:5px 7px 5px 12px;border-radius:99px;
   background:var(--card);box-shadow:var(--sh-1);font-size:12.5px;font-weight:600}
 .chip b{font-weight:700}
@@ -1438,6 +1442,7 @@ function sliceOf(s, meta, f) {
     const m = meta[id] || {};
     if (f.region && (m.region || UNASSIGNED) !== f.region) return false;
     if (f.am && (m.am || UNASSIGNED) !== f.am) return false;
+    if (f.dm && (m.dm || UNASSIGNED) !== f.dm) return false;
     /* city = đúng tên người dùng gán ("Đà Lạt"); prov = tên tỉnh trên bản đồ ("Lâm Đồng").
        Hai chiều khác nhau nên tách hẳn, bấm biểu đồ và bấm bản đồ không đè lên nhau. */
     if (f.city && (m.city || UNASSIGNED) !== f.city) return false;
@@ -1718,25 +1723,66 @@ function cmpBarOption(rows, { value, base, baseName, valueName, labelWidth = 92,
 const barCardH = (rows, perRow = 30, min = 210, max = 360) =>
   Math.max(min, Math.min(max, rows * perRow + 78));
 
-function FilterChips({ filter, set, meta }) {
-  const items = [];
-  const chip = (k, label, value) => items.push(
-    <span className="chip" key={k}>
-      <small>{label}</small><b>{value}</b>
-      <button onClick={() => set({ ...filter, [k]: null })} aria-label={'Bỏ lọc ' + label}>✕</button>
-    </span>
-  );
-  if (filter.region) chip('region', 'Miền', filter.region);
-  if (filter.prov) chip('prov', 'Tỉnh/TP', filter.prov);
-  if (filter.city) chip('city', 'Tỉnh/TP', filter.city);
-  if (filter.am) chip('am', 'AM', filter.am);
-  if (filter.store) chip('store', 'Chi nhánh', storeShort((meta[filter.store] || {}).storeName || filter.store));
-  if (!items.length) return <div className="fbar"><span className="hint">Bấm vào bản đồ, cột hay miếng bánh để lọc cả trang.</span></div>;
+/* Bộ lọc chi tiết đầu trang Summary / Weekly: Miền, Tỉnh/TP, AM, DM, Chi nhánh. Các ô liên động -
+   lựa chọn mỗi ô chỉ gồm giá trị còn chi nhánh khớp các ô khác. Bấm bản đồ / cột / miếng bánh
+   vẫn lọc như cũ và hiện ngay trên các ô này. */
+const FILTER_DIMS = [
+  { k: 'region', l: 'Miền', all: 'Tất cả miền', of: (m) => m.region || UNASSIGNED },
+  { k: 'city', l: 'Tỉnh/TP', all: 'Tất cả tỉnh/TP', of: (m) => m.city || UNASSIGNED },
+  { k: 'am', l: 'AM', all: 'Tất cả AM', of: (m) => m.am || UNASSIGNED },
+  { k: 'dm', l: 'DM', all: 'Tất cả DM', of: (m) => m.dm || UNASSIGNED },
+  { k: 'store', l: 'Chi nhánh', all: 'Tất cả chi nhánh', of: (m, id) => id },
+];
+/* upto: chỉ xét các ô đứng TRƯỚC ô thứ upto (Miền > Tỉnh/TP > AM > DM > Chi nhánh) - ô trên luôn
+   đủ lựa chọn để đổi qua lại, ô dưới thu hẹp theo ô trên. */
+function filterPass(f, m, id, upto = FILTER_DIMS.length) {
+  for (let i = 0; i < upto; i++) { const d = FILTER_DIMS[i]; if (f[d.k] && d.of(m, id) !== f[d.k]) return false; }
+  if (f.prov && noAccent(provinceOf(m.city)) !== noAccent(f.prov)) return false;
+  return true;
+}
+function FilterBar({ filter, set, meta, ids }) {
+  const opts = useMemo(() => {
+    const out = {};
+    FILTER_DIMS.forEach((d, i) => {
+      const m = new Map();
+      for (const id of ids) {
+        const x = meta[id] || {};
+        if (!filterPass(filter, x, id, i)) continue;
+        const v = d.of(x, id);
+        if (!m.has(v)) m.set(v, d.k === 'store' ? storeShort(x.storeName || id) : v);
+      }
+      out[d.k] = [...m.entries()].sort((a, b) => a[1].localeCompare(b[1], 'vi'));
+    });
+    return out;
+  }, [filter, meta, ids]);
+  const n = useMemo(() => ids.filter((id) => filterPass(filter, meta[id] || {}, id)).length, [filter, meta, ids]);
+  const change = (k, v) => {
+    const next = { ...filter, [k]: v || null };
+    // Ô bên dưới không còn chi nhánh nào khớp với lựa chọn mới thì bỏ chọn
+    FILTER_DIMS.forEach((d, i) => {
+      if (d.k === k || !next[d.k]) return;
+      if (!ids.some((id) => filterPass(next, meta[id] || {}, id, i + 1))) next[d.k] = null;
+    });
+    set(next);
+  };
+  const any = FILTER_DIMS.some((d) => filter[d.k]) || filter.prov;
   return (
-    <div className="fbar">
-      {items}
-      <button className="btn sm" onClick={() => set({})}>Bỏ tất cả bộ lọc</button>
-      <span className="hint">Đang lọc — mọi chỉ số và biểu đồ bên dưới đã tính theo lát cắt này.</span>
+    <div className="fbar fbar-sel">
+      {FILTER_DIMS.map((d) => (
+        <label key={d.k} className={cls('fsel', filter[d.k] && 'on')}>
+          <small>{d.l}</small>
+          <select value={filter[d.k] || ''} onChange={(e) => change(d.k, e.target.value)}>
+            <option value="">{d.all}</option>
+            {opts[d.k].map(([v, label]) => <option key={v} value={v}>{label}</option>)}
+          </select>
+        </label>
+      ))}
+      {filter.prov && (
+        <span className="chip"><small>Tỉnh (bản đồ)</small><b>{filter.prov}</b>
+          <button onClick={() => set({ ...filter, prov: null })} aria-label="Bỏ lọc tỉnh">✕</button></span>
+      )}
+      {any ? <button className="btn sm" onClick={() => set({})}>Bỏ tất cả bộ lọc</button> : null}
+      <span className="hint">{any ? `Đang lọc ${n}/${ids.length} chi nhánh — mọi mục bên dưới tính theo lát cắt này` : 'Chọn để lọc cả trang · hoặc bấm vào bản đồ, cột, miếng bánh'}</span>
     </div>
   );
 }
@@ -3728,7 +3774,7 @@ function OverviewPage({ data }) {
   const prevSlice = useMemo(() => sliceOf(prev, meta, filter), [prev, meta, filter]);
   // Cùng kỳ tháng trước (01-24/09 -> 01-24/08) - cột thứ 3 của các biểu đồ ADS
   const momSlice = useMemo(() => sliceOf(data.mom || { byStore: {}, days: {} }, meta, filter), [data.mom, meta, filter]);
-  const geoFilter = !!(filter.region || filter.prov || filter.city || filter.am || filter.store);
+  const geoFilter = !!(filter.region || filter.prov || filter.city || filter.am || filter.dm || filter.store);
 
   /* ---- Target: luôn là target THÁNG ----
      Xem 01/10 – 10/10 thì target vẫn là cả tháng 10 (không chia theo số ngày đang xem):
@@ -3827,8 +3873,9 @@ function OverviewPage({ data }) {
     const revs = slice.stores.map((st) => adjRevenue(st.revenue, st.commission)).sort((a, b) => b - a);
     return revs.slice(0, 5).reduce((a, v) => a + v, 0) / slice.revenue * 100;
   }, [slice]);
-  const totalStoresMeta = (storesMeta || []).length;
-  const activeStores = sliceAll.stores.length;
+  // Đang lọc thì đếm trong lát cắt (chi nhánh có doanh thu / chi nhánh thuộc lát cắt trong danh mục)
+  const totalStoresMeta = geoFilter ? (storesMeta || []).filter((m) => !m.hidden && slice.keep(m.id)).length : (storesMeta || []).length;
+  const activeStores = (geoFilter ? slice : sliceAll).stores.length;
 
   /* =================== MỤC ADS ===================
      ADS target = target của kỳ chia đều cho số ngày và số chi nhánh có target, nên so
@@ -3920,7 +3967,7 @@ function OverviewPage({ data }) {
 
   return (
     <>
-      <FilterChips filter={filter} set={setFilter} meta={meta} />
+      <FilterBar filter={filter} set={setFilter} meta={meta} ids={Object.keys(cur.byStore || {})} />
 
       {/* ============ 1. TỔNG QUAN ============ */}
       <Section n="1" title="Tổng quan kỳ" sub={`${rangeLabel(range)} · ${rangeDays} ngày`} />
@@ -4157,7 +4204,7 @@ function WeeklyPage({ data }) {
   const slice = useMemo(() => sliceOf(cur, meta, filter), [cur, meta, filter]);
   const sliceAll = useMemo(() => sliceOf(cur, meta, {}), [cur, meta]);
   const prevSlice = useMemo(() => sliceOf(prev, meta, filter), [prev, meta, filter]);
-  const geoFilter = !!(filter.region || filter.prov || filter.city || filter.am || filter.store);
+  const geoFilter = !!(filter.region || filter.prov || filter.city || filter.am || filter.dm || filter.store);
   const toggle = useCallback((key, value) => setFilter((f) => ({ ...f, [key]: f[key] === value ? null : value })), []);
   const wk = { deltaLabel: 'vs tuần trước', noPrevHint: 'chưa có tuần trước để so' };
   const prevRange = useMemo(() => ({ from: dAdd(range.from, -7), to: dAdd(range.to, -7) }), [range.from, range.to]);
@@ -4314,7 +4361,7 @@ function WeeklyPage({ data }) {
 
   return (
     <>
-      <FilterChips filter={filter} set={setFilter} meta={meta} />
+      <FilterBar filter={filter} set={setFilter} meta={meta} ids={Object.keys(cur.byStore || {})} />
 
       {/* ============ 1. TỔNG QUAN TUẦN ============ */}
       <Section n="1" title="Tổng quan tuần"
@@ -7017,7 +7064,7 @@ function PmYearCard({ yearDays, year, busy, geo }) {
 const NO_FILTER = {};
 function ProductMixSection({ cur, cmp, range, cmpRange, cmpLabel = 'cùng kỳ tháng trước', cmpShort = 'CKTT', meta, filter, yearDays, yearBusy }) {
   const f = filter || NO_FILTER;
-  const geo = !!(f.region || f.prov || f.city || f.am || f.store);
+  const geo = !!(f.region || f.prov || f.city || f.am || f.dm || f.store);
   const s = useMemo(() => sliceOf(cur, meta, f), [cur, meta, f]);
   const p = useMemo(() => sliceOf(cmp || { byStore: {}, days: {} }, meta, f), [cmp, meta, f]);
   const [srcs, setSrcs] = useState(null);
