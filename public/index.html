@@ -2738,13 +2738,19 @@ function ZoneSection({ cur, mom, meta, momRange, range, cmp: C = CMP_MOM, fixedD
     <>
       <div className="flt" style={{ border: 0, paddingLeft: 0, paddingTop: 0 }}>
         {!fixedDim && <div className="seg">
-          {[['am', 'AM'], ['dm', 'DM']].map(([k, l]) => (
+          {[['region', 'Miền'], ['am', 'AM'], ['dm', 'DM']].map(([k, l]) => (
             <button key={k} className={cls('seg-b', dim === k && 'on')} onClick={() => { setDim(k); setZone(''); }}>{l}</button>
           ))}
         </div>}
-        {!fixedZone && <select className="inp" value={pick} onChange={(e) => setZone(e.target.value)}>
-          {names.map((n) => <option key={n} value={n}>{n}</option>)}
-        </select>}
+        {!fixedZone && (dim === 'region' ? (
+          <div className="seg">
+            {names.map((n) => <button key={n} className={cls('seg-b', pick === n && 'on')} onClick={() => setZone(n)}>{n}</button>)}
+          </div>
+        ) : (
+          <select className="inp" value={pick} onChange={(e) => setZone(e.target.value)}>
+            {names.map((n) => <option key={n} value={n}>{n}</option>)}
+          </select>
+        ))}
         <span className="hint">{now.stores.length} chi nhánh trong {zoneWord || 'miền'} · so với {dFull(momRange.from)} – {dFull(momRange.to)}</span>
       </div>
 
@@ -4102,7 +4108,7 @@ function OverviewPage({ data }) {
         toggle={toggle} word={WORD_RANGE} />
 
       {/* ============ 9. ZONE AM/DM ============ */}
-      <Section n="9" title="Zone AM / DM" sub="Chọn một AM hoặc DM để xem số của cả zone và từng chi nhánh — luôn so với cùng kỳ tháng trước" />
+      <Section n="9" title="Zone Miền / AM / DM" nav="Zone Miền/AM/DM" sub="Chọn một miền (Bắc · Trung · Nam), AM hoặc DM để xem số của cả zone và từng chi nhánh — luôn so với cùng kỳ tháng trước" />
       <ZoneSection cur={cur} mom={data.mom} meta={meta} momRange={data.momRange || range} range={range} />
 
       {/* ============ 10. BÁO CÁO CHI NHÁNH ============ */}
@@ -4117,8 +4123,13 @@ function OverviewPage({ data }) {
         storesMeta={storesMeta} csStoreMap={data.csStoreMap} keep={slice.keep} geoFilter={geoFilter}
         onGoTickets={data.goPage ? () => data.goPage('tickets') : null} />
 
-      {/* ============ 12. COL% ============ */}
-      <Section n="12" title="COL%" nav="COL%" sub="Lương / doanh thu Fabi theo chi nhánh, zone DM, thành phố, miền — khoảng ngày riêng của mục này, mặc định trọn tháng lương mới nhất đã nạp" />
+      {/* ============ 12. QC CỬA HÀNG ============ */}
+      <Section n="12" title="QC cửa hàng" nav="QC" sub="Điểm QC Store (QSC) và QC Camera lần 1 / lần 2 theo tháng — lọc theo miền, so với tháng trước" />
+      <QCSection storesMeta={storesMeta} qcMonths={data.qcMonths} qcStoreMap={data.qcStoreMap} range={range} keep={slice.keep} geoFilter={geoFilter}
+        onGoQc={data.goPage ? () => data.goPage('qcPage') : null} />
+
+      {/* ============ 13. COL% ============ */}
+      <Section n="13" title="COL%" nav="COL%" sub="Lương / doanh thu Fabi theo chi nhánh, zone DM, thành phố, miền — khoảng ngày riêng của mục này, mặc định trọn tháng lương mới nhất đã nạp" />
       <COLSection storesMeta={storesMeta} colMonths={data.colMonths} colStoreMap={data.colStoreMap} keep={slice.keep} geoFilter={geoFilter}
         onGoCol={data.goPage ? () => data.goPage('colPage') : null} />
     </>
@@ -4482,7 +4493,7 @@ function WeeklyPage({ data }) {
         toggle={toggle} word={WORD_WEEK} boards={['high', 'low', 'up', 'down']} />
 
       {/* ============ 9. ZONE AM/DM ============ */}
-      <Section n="9" title="Zone AM / DM" sub="Chọn một AM hoặc DM để xem số của cả zone và từng chi nhánh — so với tuần trước" />
+      <Section n="9" title="Zone Miền / AM / DM" nav="Zone Miền/AM/DM" sub="Chọn một miền (Bắc · Trung · Nam), AM hoặc DM để xem số của cả zone và từng chi nhánh — so với tuần trước" />
       <ZoneSection cur={cur} mom={prev} meta={meta} momRange={prevRange} range={range} cmp={CMP_WOW} />
 
       {/* ============ 10. BÁO CÁO CHI NHÁNH ============ */}
@@ -4496,8 +4507,13 @@ function WeeklyPage({ data }) {
         storesMeta={storesMeta} csStoreMap={data.csStoreMap} keep={slice.keep} geoFilter={geoFilter}
         onGoTickets={data.goPage ? () => data.goPage('tickets') : null} />
 
-      {/* ============ 12. COL% ============ */}
-      <Section n="12" title="COL%" nav="COL%" sub="Lương / doanh thu Fabi theo chi nhánh, zone DM, thành phố, miền — khoảng ngày riêng của mục này, mặc định trọn tháng lương mới nhất đã nạp" />
+      {/* ============ 12. QC CỬA HÀNG ============ */}
+      <Section n="12" title="QC cửa hàng" nav="QC" sub="Điểm QC Store (QSC) và QC Camera lần 1 / lần 2 theo tháng — lọc theo miền, so với tháng trước" />
+      <QCSection storesMeta={storesMeta} qcMonths={data.qcMonths} qcStoreMap={data.qcStoreMap} range={range} keep={slice.keep} geoFilter={geoFilter}
+        onGoQc={data.goPage ? () => data.goPage('qcPage') : null} />
+
+      {/* ============ 13. COL% ============ */}
+      <Section n="13" title="COL%" nav="COL%" sub="Lương / doanh thu Fabi theo chi nhánh, zone DM, thành phố, miền — khoảng ngày riêng của mục này, mặc định trọn tháng lương mới nhất đã nạp" />
       <COLSection storesMeta={storesMeta} colMonths={data.colMonths} colStoreMap={data.colStoreMap} keep={slice.keep} geoFilter={geoFilter}
         onGoCol={data.goPage ? () => data.goPage('colPage') : null} />
     </>
@@ -7571,6 +7587,468 @@ function RegionPage({ data }) {
       <CSSection cur={cur} cmpSales={mom} range={range} cmpRange={momRange} cmpLabel="cùng kỳ tháng trước"
         storesMeta={storesMeta} csStoreMap={data.csStoreMap} keep={slice.keep} geoFilter
         onGoTickets={data.goPage ? () => data.goPage('tickets') : null} />
+
+      {/* ============ 7. QC ============ */}
+      <Section n="7" title={`QC cửa hàng — ${region}`} nav="QC" sub="Điểm QC Store (QSC) và QC Camera lần 1 / lần 2 của các cửa hàng trong miền, so với tháng trước" />
+      <QCSection storesMeta={storesMeta} qcMonths={data.qcMonths} qcStoreMap={data.qcStoreMap} range={range} keep={slice.keep} geoFilter fixedRegion={region}
+        onGoQc={data.goPage ? () => data.goPage('qcPage') : null} />
+    </>
+  );
+}
+
+/* =====================================================================
+   QC — ĐIỂM QSC (QC Store) & CAMERA
+   ---------------------------------------------------------------------
+   Nạp tay file "ĐIỂM QSC-CAMERA" (nhiều khối cột cạnh nhau: CAMERA / QSC theo tháng, mỗi
+   khối có TUẦN, Tháng, Năm, Khu vực, DM, Ngày, Cửa hàng, Điểm, Loại chấm điểm). Mỗi tháng
+   lưu 1 doc config/qc-YYYY-MM (collection config người đăng nhập được ghi), nạp lại là thay
+   thế các tháng có trong file. QC Store = phiếu QSC; Cam lần 1 / lần 2 = phiếu Camera theo
+   thứ tự ngày chấm trong tháng. Tên cửa hàng -> chi nhánh: chọn tay (config/qcStoreMap) thắng.
+===================================================================== */
+const QC_PREFIX = 'qc-';
+const QC_GOOD = 80, QC_BAD = 50; // tô màu ô điểm: >= 80 xanh, < 50 đỏ
+const qcKindOf = (v) => { const t = noAccent(v == null ? '' : String(v)); return /camera|\bcam\b/.test(t) ? 'cam' : /qsc|qc store/.test(t) ? 'qsc' : null; };
+const qcFmt = (v) => (v == null ? '—' : (Math.round(v * 10) / 10).toString().replace('.', ','));
+const qcDiff = (a, b) => (a == null || b == null ? null : a - b);
+const qcAvg = (xs) => { const v = xs.filter((x) => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+
+function qcDateKey(v) {
+  if (v == null || v === '') return null;
+  if (v instanceof Date && !isNaN(v)) return dKey(new Date(v.getTime() + 6 * 3600e3)); // SheetJS có thể lệch vài giây về ngày trước
+  if (typeof v === 'number' && v > 20000 && v < 80000) { const d = XLSX.SSF.parse_date_code(v); return d ? d.y + '-' + pad2(d.m) + '-' + pad2(d.d) : null; }
+  const m = String(v).trim().match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})/);
+  if (m) return m[3] + '-' + pad2(+m[2]) + '-' + pad2(+m[1]);
+  const iso = String(v).trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return iso ? iso[1] + '-' + iso[2] + '-' + iso[3] : null;
+}
+
+function parseQcFile(buf) {
+  const wb = XLSX.read(buf, { type: 'array', cellDates: true });
+  const txt = (v) => noAccent(v == null ? '' : String(v)).replace(/\s+/g, ' ').trim();
+  const num = (v) => (typeof v === 'number' && isFinite(v) ? v : v == null || String(v).trim() === '' ? null : (isFinite(Number(String(v).replace(',', '.'))) ? Number(String(v).replace(',', '.')) : null));
+  const recs = [];
+  let skipped = 0, sheetUsed = '';
+  for (const sn of wb.SheetNames) {
+    const rows = XLSX.utils.sheet_to_json(wb.Sheets[sn], { header: 1, defval: null, raw: true });
+    const h = rows.slice(0, 15).findIndex((r) => (r || []).some((v) => txt(v) === 'cua hang') && (r || []).some((v) => txt(v) === 'diem'));
+    if (h < 0) continue;
+    sheetUsed = sheetUsed ? sheetUsed + ', ' + sn : sn;
+    const head = rows[h] || [];
+    // Mỗi ô "Cửa hàng" là một khối cột; khối = các ô tiêu đề liền nhau quanh nó
+    for (let c = 0; c < head.length; c++) {
+      if (txt(head[c]) !== 'cua hang') continue;
+      let a = c, b = c;
+      while (a > 0 && txt(head[a - 1])) a--;
+      while (b + 1 < head.length && txt(head[b + 1])) b++;
+      const col = {};
+      for (let k = a; k <= b; k++) {
+        const t = txt(head[k]);
+        if (t === 'tuan') col.week = k;
+        else if (t === 'thang') col.month = k;
+        else if (t === 'nam') col.year = k;
+        else if (t === 'khu vuc') col.area = k;
+        else if (/^(dm|am|quan ly)\b/.test(t)) col.dm = k;
+        else if (/^ngay\b/.test(t)) col.date = k;
+        else if (t === 'cua hang') col.store = k;
+        else if (t === 'diem' || /^diem\b/.test(t)) col.score ??= k;
+        else if (/^loai\b/.test(t)) col.kind = k;
+      }
+      if (col.score == null) continue;
+      const title = rows.slice(0, h).map((r) => { for (let k = a; k <= b; k++) if (r && r[k] != null && String(r[k]).trim()) return String(r[k]); return ''; }).join(' ');
+      for (const r of rows.slice(h + 1)) {
+        if (!r) continue;
+        const name = colName(r[col.store]);
+        if (!name) continue;
+        const kind = qcKindOf(col.kind != null ? r[col.kind] : null) || qcKindOf(title);
+        let d = col.date != null ? qcDateKey(r[col.date]) : null;
+        const y = col.year != null ? num(r[col.year]) : null, m = col.month != null ? num(r[col.month]) : null;
+        const ym = d ? d.slice(0, 7) : y && m ? y + '-' + pad2(m) : null;
+        const s = num(r[col.score]);
+        if (!kind || !ym || s == null) { skipped++; continue; }
+        recs.push({ k: kind, ym, d: d || null, w: col.week != null ? num(r[col.week]) : null, area: col.area != null ? colName(r[col.area]) : '',
+          dm: col.dm != null ? colName(r[col.dm]) : '', name, s });
+      }
+    }
+  }
+  if (!recs.length) throw new Error('Không đọc được phiếu điểm nào — cần dòng tiêu đề có các ô "Cửa hàng", "Điểm" (và "Ngày" / "Loại chấm điểm") trong 15 dòng đầu.');
+  const months = {};
+  for (const r of recs) { const { ym, ...x } = r; (months[ym] ||= []).push(x); }
+  return { sheet: sheetUsed, skipped, months: Object.keys(months).sort().map((ym) => ({ ym, rows: months[ym] })) };
+}
+
+/* Miền của "Khu vực" trong file: ghi thẳng "Miền …", hoặc thành phố -> miền theo danh mục chi nhánh */
+function qcRegionOfArea(area, stores) {
+  const t = noAccent(area || '');
+  if (/mien bac/.test(t)) return 'Miền Bắc';
+  if (/mien trung/.test(t)) return 'Miền Trung';
+  if (/mien nam/.test(t)) return 'Miền Nam';
+  const k = csCityNorm(area);
+  if (!k) return null;
+  const hit = stores.find((s) => s.city && s.region && csCityNorm(s.city) === k);
+  return hit ? hit.region : null;
+}
+function matchQcStore(name, area, stores) {
+  const k = colKey(name);
+  if (!k) return null;
+  // Trùng tên ở 2 thành phố (vd Nguyễn Văn Cừ HN / Đà Nẵng): chỉ nhận chi nhánh cùng miền với "Khu vực"
+  const want = qcRegionOfArea(area, stores);
+  const ok = (s) => !want || !s.region || s.region === want;
+  const exact = stores.filter((s) => colKey(s.storeName) === k && ok(s));
+  if (exact.length === 1) return exact[0].id;
+  const id = matchCsStore(name, area || '', stores.filter(ok));
+  return id;
+}
+function useQcStoreOf(storesMeta, qcStoreMap) {
+  return useMemo(() => {
+    const cache = {};
+    return (name, area) => {
+      if (name in (qcStoreMap || {})) return qcStoreMap[name];
+      const key = name + '|' + (area || '');
+      if (!(key in cache)) cache[key] = matchQcStore(name, area, storesMeta || []);
+      return cache[key];
+    };
+  }, [storesMeta, qcStoreMap]);
+}
+
+/* Một tháng phiếu -> 1 dòng / cửa hàng: QC Store (TB các phiếu QSC trong tháng), Cam lần 1, 2, 3…
+   noZero: coi phiếu 0 điểm là chưa chấm (bỏ khỏi trung bình). */
+function qcStoreRows(month, storeOf, meta, regionOfArea, noZero) {
+  const m = {};
+  for (const r of (month && month.rows) || []) {
+    const id = storeOf(r.name, r.area);
+    if (id === COL_SKIP) continue;
+    const key = id || 'n:' + r.name;
+    const st = meta[id] || {};
+    const x = (m[key] ||= { key, id: id || null, name: id ? storeShort(st.storeName || r.name) : r.name, fileName: r.name,
+      region: st.region || regionOfArea(r.area) || UNASSIGNED, area: r.area || st.city || '', dm: '', qsc: [], cam: [], zeros: 0 });
+    if (r.dm) x.dm = r.dm;
+    if (r.s === 0) x.zeros++;
+    (r.k === 'qsc' ? x.qsc : x.cam).push({ d: r.d, s: noZero && r.s === 0 ? null : r.s, raw: r.s });
+  }
+  return Object.values(m).map((x) => {
+    const by = (a, b) => String(a.d || '').localeCompare(String(b.d || ''));
+    x.qsc.sort(by); x.cam.sort(by);
+    const qcStore = qcAvg(x.qsc.map((p) => p.s));
+    const cams = x.cam.map((p) => p.s);
+    return { ...x, qcStore, cam1: cams[0] ?? null, cam2: cams[1] ?? null, cam3: cams[2] ?? null, camAvg: qcAvg(cams) };
+  });
+}
+function qcAgg(rows) {
+  const pick = (f) => rows.map(f);
+  return {
+    n: rows.length, qcStore: qcAvg(pick((r) => r.qcStore)), cam1: qcAvg(pick((r) => r.cam1)), cam2: qcAvg(pick((r) => r.cam2)),
+    camAvg: qcAvg(pick((r) => r.camAvg)), nQsc: rows.filter((r) => r.qsc.length).length, nCam: rows.filter((r) => r.cam.length).length,
+    zeros: rows.reduce((a, r) => a + r.zeros, 0), cards: rows.reduce((a, r) => a + r.qsc.length + r.cam.length, 0),
+  };
+}
+
+const QcCell = ({ v, title }) => (
+  <td className={cls('r', v != null && (v >= QC_GOOD ? 'up' : v < QC_BAD ? 'dn' : ''))} title={title} style={{ fontWeight: 600 }}>{qcFmt(v)}</td>
+);
+const QcDelta = ({ v }) => (
+  <td className={cls('r', v != null && (v > 0 ? 'up' : v < 0 ? 'dn' : ''))} style={{ fontSize: 12 }}>{v == null ? '—' : (v > 0 ? '+' : '') + qcFmt(v)}</td>
+);
+
+/* Mục "QC cửa hàng" (Summary / Weekly / Theo miền): tháng theo kỳ đang xem (hoặc tháng gần
+   nhất đã nạp), lọc miền riêng, so với tháng trước đó. */
+function QCSection({ storesMeta, qcMonths, qcStoreMap, range, keep, geoFilter, fixedRegion, onGoQc }) {
+  const months = useMemo(() => [...(qcMonths || [])].sort((a, b) => a.ym.localeCompare(b.ym)), [qcMonths]);
+  const wantYm = range.to.slice(0, 7);
+  const defYm = months.length ? ([...months].reverse().find((x) => x.ym <= wantYm) || months[months.length - 1]).ym : null;
+  const [ymSel, setYm] = useState(null);
+  const ym = ymSel && months.some((x) => x.ym === ymSel) ? ymSel : defYm;
+  const [regSel, setReg] = useState('');
+  const [noZero, setNoZero] = useState(false);
+  const [sortBy, setSortBy] = useState('qcStore');
+  const [q, setQ] = useState('');
+  const [all, setAll] = useState(false);
+
+  const meta = useMemo(() => { const m = {}; for (const s of storesMeta || []) m[s.id] = s; return m; }, [storesMeta]);
+  const storeOf = useQcStoreOf(storesMeta, qcStoreMap);
+  const regionOfArea = useMemo(() => {
+    const cache = {};
+    return (area) => (area in cache ? cache[area] : (cache[area] = qcRegionOfArea(area, storesMeta || [])));
+  }, [storesMeta]);
+
+  const idx = months.findIndex((x) => x.ym === ym);
+  const prevM = idx > 0 ? months[idx - 1] : null;
+  const inGeo = useCallback((r) => !geoFilter || (r.id && keep(r.id)), [geoFilter, keep]);
+  const rowsAll = useMemo(() => (idx < 0 ? [] : qcStoreRows(months[idx], storeOf, meta, regionOfArea, noZero).filter(inGeo)), [months, idx, storeOf, meta, regionOfArea, noZero, inGeo]);
+  const prevAll = useMemo(() => (prevM ? qcStoreRows(prevM, storeOf, meta, regionOfArea, noZero).filter(inGeo) : []), [prevM, storeOf, meta, regionOfArea, noZero, inGeo]);
+  const regions = useMemo(() => {
+    const have = new Set(rowsAll.map((r) => r.region));
+    return [...REGIONS.filter((x) => have.has(x)), ...[...have].filter((x) => !REGIONS.includes(x)).sort()];
+  }, [rowsAll]);
+  const reg = fixedRegion || (regSel && regions.includes(regSel) ? regSel : '');
+  const inReg = (r) => !reg || r.region === reg;
+  const rows = rowsAll.filter(inReg), prevRows = prevAll.filter(inReg);
+  const A = qcAgg(rows), P = qcAgg(prevRows);
+  const prevBy = useMemo(() => { const m = {}; for (const r of prevAll) m[r.key] = r; return m; }, [prevAll]);
+
+  if (!months.length) {
+    return <div className="empty">Chưa nạp file điểm QSC / Camera nào. {onGoQc && <button className="btn sm" style={{ marginLeft: 8 }} onClick={onGoQc}>Mở tab Nạp QC</button>}</div>;
+  }
+  const pl = prevM ? ymLabel(prevM.ym) : '';
+  const vsHint = (a, b, extra) => {
+    const d = qcDiff(a, b);
+    return <span className="mute">{d == null ? (extra || (prevM ? 'chưa có số ' + pl : 'chưa có tháng trước để so')) : <><b className={d > 0 ? 'up' : d < 0 ? 'dn' : ''}>{(d > 0 ? '+' : '') + qcFmt(d)} điểm</b> vs {pl}{extra ? ' · ' + extra : ''}</>}</span>;
+  };
+  const groups = (keyOf) => {
+    const m = {}, pm = {};
+    for (const r of rows) (m[keyOf(r) || UNASSIGNED] ||= []).push(r);
+    for (const r of prevRows) (pm[keyOf(r) || UNASSIGNED] ||= []).push(r);
+    return Object.entries(m).map(([name, list]) => ({ name, ...qcAgg(list), prev: pm[name] ? qcAgg(pm[name]) : null }))
+      .sort((a, b) => (a.qcStore ?? 999) - (b.qcStore ?? 999));
+  };
+  const regRows = reg ? null : groups((r) => r.region);
+  const dmRows = groups((r) => r.dm);
+  const hasCam3 = rows.some((r) => r.cam3 != null || r.cam.length > 2);
+  const k = noAccent(q.trim());
+  const sorters = {
+    qcStore: (a, b) => (a.qcStore ?? 999) - (b.qcStore ?? 999),
+    cam: (a, b) => (a.camAvg ?? 999) - (b.camAvg ?? 999),
+    name: (a, b) => a.name.localeCompare(b.name, 'vi'),
+  };
+  const shown = rows.filter((r) => !k || noAccent([r.name, r.fileName, r.dm, r.area].join(' ')).includes(k)).sort(sorters[sortBy]);
+  const list = all ? shown : shown.slice(0, 40);
+  const unmatched = rowsAll.filter((r) => !r.id).length;
+  const GroupTable = ({ title, head, data }) => (
+    <div className="card" style={{ marginBottom: 0 }}>
+      <div className="card-h"><div><h3>{title}</h3><p>Điểm TB của các cửa hàng có phiếu · xếp QC Store từ thấp lên · cột "vs" = chênh điểm so với {pl || 'tháng trước'}</p></div></div>
+      <div className="scroll-x" style={{ maxHeight: 440, overflowY: 'auto' }}><table className="tb tb-compact pm-tb">
+        <thead><tr><th>{head}</th><th className="r">CH</th><th className="r">QC Store</th><th className="r">vs</th><th className="r">Cam lần 1</th><th className="r">Cam lần 2</th>
+          <th className="r">Cam TB</th><th className="r">vs</th><th className="r">Phiếu 0 điểm</th></tr></thead>
+        <tbody>{data.map((g) => (
+          <tr key={g.name}><td style={{ fontWeight: 600 }}>{REGION_COLOR[g.name] && <span className="dot" style={{ background: REGION_COLOR[g.name] }} />} {g.name}</td><td className="r">{g.n}</td>
+            <QcCell v={g.qcStore} title={g.nQsc + ' CH có phiếu QSC'} /><QcDelta v={qcDiff(g.qcStore, g.prev && g.prev.qcStore)} />
+            <QcCell v={g.cam1} /><QcCell v={g.cam2} /><QcCell v={g.camAvg} title={g.nCam + ' CH có phiếu Camera'} /><QcDelta v={qcDiff(g.camAvg, g.prev && g.prev.camAvg)} />
+            <td className={cls('r', g.zeros && 'dn')}>{g.zeros || '—'}</td></tr>
+        ))}</tbody>
+        {data.length > 1 && <tfoot><tr><td>Tổng</td><td className="r">{A.n}</td><td className="r">{qcFmt(A.qcStore)}</td><td className="r">{qcDiff(A.qcStore, P.qcStore) == null ? '—' : (qcDiff(A.qcStore, P.qcStore) > 0 ? '+' : '') + qcFmt(qcDiff(A.qcStore, P.qcStore))}</td>
+          <td className="r">{qcFmt(A.cam1)}</td><td className="r">{qcFmt(A.cam2)}</td><td className="r">{qcFmt(A.camAvg)}</td>
+          <td className="r">{qcDiff(A.camAvg, P.camAvg) == null ? '—' : (qcDiff(A.camAvg, P.camAvg) > 0 ? '+' : '') + qcFmt(qcDiff(A.camAvg, P.camAvg))}</td><td className="r">{A.zeros || '—'}</td></tr></tfoot>}
+      </table></div>
+    </div>
+  );
+
+  return (
+    <>
+      <div className="flt" style={{ border: 0, paddingLeft: 0, paddingTop: 0 }}>
+        <select className="inp" value={ym || ''} onChange={(e) => setYm(e.target.value)}>
+          {[...months].reverse().map((x) => <option key={x.ym} value={x.ym}>Tháng {ymLabel(x.ym)}</option>)}
+        </select>
+        {!fixedRegion && (
+          <div className="seg">
+            <button className={cls('seg-b', !reg && 'on')} onClick={() => setReg('')}>Toàn chuỗi</button>
+            {regions.map((x) => <button key={x} className={cls('seg-b', reg === x && 'on')} onClick={() => setReg(x)}>{x}</button>)}
+          </div>
+        )}
+        <label className="hint" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, cursor: 'pointer' }}>
+          <input type="checkbox" checked={noZero} onChange={(e) => setNoZero(e.target.checked)} /> Bỏ phiếu 0 điểm khỏi điểm TB
+        </label>
+        <span className="hint">{ym !== wantYm && ym ? `Chưa có điểm ${ymLabel(wantYm)} — đang xem ${ymLabel(ym)} · ` : ''}{geoFilter ? 'theo bộ lọc chi nhánh/miền của trang · ' : ''}so với {pl || '—'}</span>
+      </div>
+
+      <div className="kpi-row">
+        <Kpi hero label={`QC Store · điểm TB${reg ? ' ' + reg : ''}`} value={qcFmt(A.qcStore)} hint={vsHint(A.qcStore, P.qcStore)} />
+        <Kpi label="QC Cam lần 1 · điểm TB" value={qcFmt(A.cam1)} hint={vsHint(A.cam1, P.cam1)} />
+        <Kpi label="QC Cam lần 2 · điểm TB" value={qcFmt(A.cam2)} hint={vsHint(A.cam2, P.cam2, A.cam2 == null ? 'chưa có lần chấm thứ 2' : null)} />
+        <Kpi tint="blue" label="Cửa hàng đã chấm" value={`${A.nQsc} QSC · ${A.nCam} Cam`}
+          hint={<span className="mute">{A.n} cửa hàng · {A.cards} phiếu{A.zeros ? <> · <b className="dn">{A.zeros} phiếu 0 điểm</b> {noZero ? '(đã bỏ khỏi TB)' : '(đang tính vào TB)'}</> : ''}</span>} />
+      </div>
+
+      <div className="dash">
+        {regRows && <div className="c12"><GroupTable title="Theo miền" head="Miền" data={regRows} /></div>}
+        <div className="c12"><GroupTable title={reg ? `Theo DM / AM — ${reg}` : 'Theo DM / AM'} head="DM / AM" data={dmRows} /></div>
+        <div className="c12">
+          <div className="card" style={{ marginBottom: 0 }}>
+            <div className="card-h">
+              <div><h3>Điểm từng cửa hàng · {ymLabel(ym)}</h3>
+                <p>QC Store = phiếu QSC · Cam lần 1 / 2 = phiếu Camera theo thứ tự ngày chấm trong tháng · xanh ≥ {QC_GOOD}, đỏ &lt; {QC_BAD} · rê chuột vào ô xem ngày chấm
+                  {unmatched ? ` · ${unmatched} tên chưa ghép được chi nhánh (ghép ở tab Nạp QC)` : ''}</p></div>
+              <div className="seg">
+                {[['qcStore', 'QC Store thấp trước'], ['cam', 'Cam thấp trước'], ['name', 'Tên']].map(([k2, l]) => (
+                  <button key={k2} className={cls('seg-b', sortBy === k2 && 'on')} onClick={() => setSortBy(k2)}>{l}</button>
+                ))}
+              </div>
+              <input className="inp" placeholder="Tìm cửa hàng / DM…" value={q} onChange={(e) => setQ(e.target.value)} style={{ width: 200, flex: '0 0 auto' }} />
+            </div>
+            <div className="scroll-x"><table className="tb tb-compact pm-tb">
+              <thead><tr><th>Cửa hàng</th><th>Miền</th><th>Khu vực</th><th>DM / AM</th><th className="r">QC Store</th><th className="r">vs {pl || 'T trước'}</th>
+                <th className="r">Cam lần 1</th><th className="r">Cam lần 2</th>{hasCam3 && <th className="r">Cam lần 3</th>}<th className="r">Cam TB</th><th className="r">vs {pl || 'T trước'}</th></tr></thead>
+              <tbody>{list.map((r) => {
+                const p = prevBy[r.key];
+                const tip = (arr) => arr.map((x) => (x.d ? dFull(x.d) : '?') + ': ' + x.raw).join(' · ');
+                return (
+                  <tr key={r.key}>
+                    <td style={{ fontWeight: 600 }} title={r.fileName}>{r.name}{!r.id && <span className="tag t-amber" style={{ marginLeft: 6 }}>chưa ghép</span>}</td>
+                    <td>{r.region}</td><td>{r.area || '—'}</td><td>{r.dm || '—'}</td>
+                    <QcCell v={r.qcStore} title={tip(r.qsc)} /><QcDelta v={qcDiff(r.qcStore, p && p.qcStore)} />
+                    <QcCell v={r.cam1} title={tip(r.cam.slice(0, 1))} /><QcCell v={r.cam2} title={tip(r.cam.slice(1, 2))} />
+                    {hasCam3 && <QcCell v={r.cam3} title={tip(r.cam.slice(2))} />}
+                    <QcCell v={r.camAvg} /><QcDelta v={qcDiff(r.camAvg, p && p.camAvg)} />
+                  </tr>
+                );
+              })}</tbody>
+            </table></div>
+            {shown.length > 40 && <div style={{ padding: '10px 16px' }}><button className="btn sm" onClick={() => setAll(!all)}>{all ? 'Thu gọn' : `Xem đủ ${shown.length} cửa hàng`}</button></div>}
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
+
+/* Tab "Nạp QC": nạp file (xem trước rồi mới lưu, thay thế các tháng có trong file), các tháng
+   đã nạp, ghép tên cửa hàng trong file với chi nhánh. */
+function QcPage({ data }) {
+  const { storesMeta, qcMonths, qcStoreMap, reloadMeta } = data;
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState('');
+  const [err, setErr] = useState('');
+  const [drag, setDrag] = useState(false);
+  const [draft, setDraft] = useState(null); // { file, parsed }
+  const storeOf = useQcStoreOf(storesMeta, qcStoreMap);
+  const months = useMemo(() => [...(qcMonths || [])].sort((a, b) => b.ym.localeCompare(a.ym)), [qcMonths]);
+  const byKey = useMemo(() => { const m = {}; for (const x of months) m[x.ym] = x; return m; }, [months]);
+  const cnt = (rows, k) => rows.filter((r) => r.k === k).length;
+
+  const run = async (files) => {
+    const file = [...files].find((x) => /\.(xlsx|xls)$/i.test(x.name));
+    if (!file || busy) return;
+    setErr(''); setMsg(''); setDraft(null);
+    try { setDraft({ file: file.name, parsed: parseQcFile(await file.arrayBuffer()) }); }
+    catch (e) { setErr(e.message || String(e)); }
+  };
+  const save = async () => {
+    const P = draft.parsed;
+    setBusy(true); setErr('');
+    try {
+      const batch = FS.batch();
+      for (const x of P.months) {
+        // set() không merge = thay thế cả tháng
+        batch.set(FS.collection('config').doc(QC_PREFIX + x.ym), {
+          ym: x.ym, rows: x.rows, n: x.rows.length, nQsc: cnt(x.rows, 'qsc'), nCam: cnt(x.rows, 'cam'), file: draft.file,
+          at: new Date().toISOString(), by: (AUTH.currentUser || {}).email || '', importedAt: firebase.firestore.FieldValue.serverTimestamp(),
+        });
+      }
+      await batch.commit();
+      setMsg(`✓ Đã lưu điểm QC ${P.months.map((x) => ymLabel(x.ym) + ' (' + x.rows.length + ' phiếu)').join(', ')}.`);
+      setDraft(null);
+      await reloadMeta();
+    } catch (e) { setErr(e.message || String(e)); }
+    setBusy(false);
+  };
+  const saveMap = async (name, id) => {
+    const next = { ...(qcStoreMap || {}) };
+    if (id) next[name] = id; else delete next[name];
+    setErr('');
+    try {
+      await FS.collection('config').doc('qcStoreMap').set({ map: next, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+      await reloadMeta();
+    } catch (e) { setErr(e.message || String(e)); }
+  };
+
+  const names = useMemo(() => {
+    const m = {};
+    const src = [...(draft ? draft.parsed.months : []), ...months];
+    for (const x of src) for (const r of x.rows || []) {
+      const e = (m[r.name] ||= { name: r.name, area: r.area, months: new Set() });
+      e.months.add(x.ym);
+    }
+    return Object.values(m).map((e) => ({ ...e, months: [...e.months].sort(), id: storeOf(e.name, e.area), manual: e.name in (qcStoreMap || {}) }))
+      .sort((a, b) => (!!a.id - !!b.id) || a.name.localeCompare(b.name, 'vi'));
+  }, [months, draft, storeOf, qcStoreMap]);
+  const nUnmatched = names.filter((x) => !x.id).length;
+  const sortedStores = useMemo(() => [...(storesMeta || [])].sort((a, b) => storeShort(a.storeName).localeCompare(storeShort(b.storeName), 'vi')), [storesMeta]);
+  const P = draft && draft.parsed;
+
+  return (
+    <>
+      <div className="stats">
+        <Stat hero label="Tháng mới nhất" icon={<Ic.cal size={14} />} value={months[0] ? ymLabel(months[0].ym) : '—'}
+          sub={months[0] ? 'nạp lúc ' + stamp(months[0].at) : 'chưa nạp lần nào'} />
+        <Stat label="Phiếu tháng mới nhất" icon={<Ic.table size={14} />} value={months[0] ? months[0].n : '—'} sub={months[0] ? `${months[0].nQsc} QSC · ${months[0].nCam} Camera` : null} />
+        <Stat label="Số tháng đã nạp" icon={<Ic.up size={14} />} value={months.length} sub={months.length ? 'từ ' + ymLabel(months[months.length - 1].ym) : null} />
+        <Stat label="Tên chưa ghép" icon={<Ic.pin size={14} />} value={nUnmatched} sub={nUnmatched ? <span className="dn">chọn chi nhánh ở bảng Ghép cửa hàng</span> : <span className="up">đã ghép hết</span>} />
+      </div>
+
+      <div className="card">
+        <div className="card-h">
+          <div><h3>Nạp file điểm QSC / Camera</h3><p>Nhận các khối cột có tiêu đề: Khu vực, DM, Ngày, Cửa hàng, Điểm, Loại chấm điểm (Phiếu điểm QSC / Phiếu điểm Camera) · tháng lấy theo ngày chấm · nạp lại là thay thế các tháng có trong file</p></div>
+          {busy && <span className="tag t-amber" style={{ marginLeft: 'auto' }}>Đang lưu…</span>}
+        </div>
+        <div className="card-b">
+          {LOCAL ? <div className="banner">Chế độ xem trước local không ghi được — mở bản thật (đã đăng nhập) để nạp.</div> : (
+            <label className={cls('upl-box', drag && 'drag')} style={busy ? { opacity: 0.6, pointerEvents: 'none' } : null}
+              onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)}
+              onDrop={(e) => { e.preventDefault(); setDrag(false); run(e.dataTransfer.files); }}>
+              <input type="file" accept=".xlsx,.xls" onChange={(e) => { const f = [...e.target.files]; e.target.value = ''; run(f); }} />
+              <Ic.up size={22} style={{ margin: '0 auto 8px', color: 'var(--brand)' }} />
+              <div style={{ fontWeight: 600 }}>Bấm để chọn hoặc kéo thả file ĐIỂM QSC-CAMERA (.xlsx)</div>
+              <div className="hint">Xem trước số đọc được rồi mới lưu · xem điểm ở mục QC cửa hàng trong Summary, Weekly và Theo miền</div>
+            </label>
+          )}
+          {P && (
+            <div className="imp-log" style={{ display: 'grid', gap: 8 }}>
+              <div><b>{draft.file}</b> · sheet "{P.sheet}"{P.skipped ? ` · bỏ ${P.skipped} dòng thiếu ngày / điểm / loại phiếu` : ''}</div>
+              {P.months.map((x) => {
+                const z = x.rows.filter((r) => r.s === 0).length, un = new Set(x.rows.filter((r) => !storeOf(r.name, r.area)).map((r) => r.name));
+                return (
+                  <div key={x.ym}>
+                    <b>{ymLabel(x.ym)}</b>: {x.rows.length} phiếu — {cnt(x.rows, 'qsc')} QSC, {cnt(x.rows, 'cam')} Camera · {new Set(x.rows.map((r) => r.name)).size} cửa hàng
+                    {z ? <span className="dn"> · {z} phiếu 0 điểm</span> : ''}
+                    {un.size ? <span className="dn"> · chưa ghép: {[...un].join(', ')}</span> : ''}
+                    {byKey[x.ym] ? <span className="dn"> · đã nạp lúc {stamp(byKey[x.ym].at)} ({byKey[x.ym].n} phiếu) — lưu sẽ thay thế</span> : ''}
+                  </div>
+                );
+              })}
+              <div style={{ display: 'flex', gap: 8 }}>
+                <button className="btn" disabled={busy} onClick={save}>Lưu {P.months.map((x) => ymLabel(x.ym)).join(', ')}</button>
+                <button className="btn sm" disabled={busy} onClick={() => setDraft(null)}>Huỷ</button>
+              </div>
+            </div>
+          )}
+          {msg && <div className="imp-log">{msg}</div>}
+          {err && <div className="err" style={{ marginTop: 12 }}>{err}</div>}
+        </div>
+      </div>
+
+      <div className="dash">
+        <div className="c6">
+          <div className="card" style={{ marginBottom: 0 }}>
+            <div className="card-h"><div><h3>Các tháng đã nạp</h3><p>Mỗi tháng một bản — nạp lại là thay thế</p></div></div>
+            {!months.length ? <div className="empty">Chưa nạp tháng nào.</div> : (
+              <div className="scroll-x"><table className="tb">
+                <thead><tr><th>Tháng</th><th className="r">QSC</th><th className="r">Camera</th><th>File</th><th>Lúc nạp</th></tr></thead>
+                <tbody>{months.map((x) => (
+                  <tr key={x.ym}><td style={{ fontWeight: 600 }}>{ymLabel(x.ym)}</td><td className="r">{x.nQsc}</td><td className="r">{x.nCam}</td>
+                    <td style={{ maxWidth: 220, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={x.file}>{x.file}</td>
+                    <td style={{ whiteSpace: 'nowrap' }} title={x.by}>{x.at ? stamp(x.at) : '—'}</td></tr>
+                ))}</tbody></table></div>
+            )}
+          </div>
+        </div>
+        <div className="c6">
+          <div className="card" style={{ marginBottom: 0 }}>
+            <div className="card-h"><div><h3>Ghép cửa hàng</h3><p>Tên trong file được tự ghép với danh mục chi nhánh · sai hoặc chưa ghép thì chọn lại, lưu cho các lần nạp sau</p></div></div>
+            {!names.length ? <div className="empty">Chưa có tên cửa hàng nào.</div> : (
+              <div className="scroll-x" style={{ maxHeight: 520, overflowY: 'auto' }}><table className="tb">
+                <thead><tr><th>Tên trong file</th><th>Chi nhánh</th></tr></thead>
+                <tbody>{names.map((x) => (
+                  <tr key={x.name}>
+                    <td style={{ fontWeight: 600 }}>{x.name}{x.area ? <span className="hint"> · {x.area}</span> : ''}{!x.id && <span className="tag t-amber" style={{ marginLeft: 6 }}>chưa ghép</span>}</td>
+                    <td><select className="inp" style={{ width: '100%' }} value={x.id || ''} disabled={LOCAL} onChange={(e) => saveMap(x.name, e.target.value || null)}>
+                      <option value="">— chưa ghép —</option>
+                      <option value={COL_SKIP}>— Bỏ qua (không phải chi nhánh) —</option>
+                      {sortedStores.map((s) => <option key={s.id} value={s.id}>{storeShort(s.storeName)}</option>)}
+                    </select>{x.id && x.id !== COL_SKIP && !x.manual && <span className="hint"> tự ghép</span>}</td>
+                  </tr>
+                ))}</tbody></table></div>
+            )}
+          </div>
+        </div>
+      </div>
     </>
   );
 }
@@ -7582,6 +8060,7 @@ const PAGES = [
   { k: 'stores', l: 'Cửa hàng', s: 'Cửa hàng', ic: Ic.store, g: 'Bán hàng', usesRange: true, t: ['Bảng cửa hàng', 'Xếp hạng toàn bộ cửa hàng theo khoảng ngày đang chọn'], C: StoresPage },
   { k: 'data', l: 'Data', s: 'Data', ic: Ic.table, g: 'Dữ liệu', usesRange: true, t: ['Data', 'Đã nạp tới đâu, ngày nào thiếu — và bảng từng dòng để đối soát'], C: DataPage },
   { k: 'tickets', l: 'Ticket Complain', s: 'Ticket', ic: Ic.chat, g: 'Dữ liệu', t: ['Ticket Complain', 'Nạp phiếu CSKH và xem đã nạp những ngày nào — phân tích ở mục Customer Service của Summary / Weekly'], C: TicketPage },
+  { k: 'qcPage', l: 'Nạp QC', s: 'QC', ic: Ic.up, g: 'Dữ liệu', t: ['Nạp QC', 'Nạp file điểm QSC / Camera theo tháng, ghép tên cửa hàng — xem điểm ở mục QC cửa hàng của Summary / Weekly / Theo miền'], C: QcPage },
   { k: 'colPage', l: 'Nạp COL%', s: 'COL%', ic: Ic.up, g: 'Dữ liệu', t: ['Nạp COL%', 'Nạp file lương theo tháng, xem đã nạp tháng nào — phân tích ở mục COL% của Summary / Weekly'], C: ColPage },
   { k: 'storeMeta', l: 'Chi nhánh', s: 'Chi nhánh', ic: Ic.pin, g: 'Quản trị', t: ['Chi nhánh', 'Gán Region / City / AM cho từng cửa hàng'], C: StoreMetaPage },
   { k: 'targetPage', l: 'Target', s: 'Target', ic: Ic.up, g: 'Quản trị', t: ['Target', 'Nạp target doanh thu theo tháng × cửa hàng từ Excel'], C: TargetPage },
@@ -7810,6 +8289,7 @@ function App() {
   const [lists, setLists] = useState(null); // config/lists: { am: [...], city: [...] }
   const [csCfg, setCsCfg] = useState({ map: {}, coverage: null }); // config/csStoreMap, config/csCoverage
   const [colCfg, setColCfg] = useState({ months: [], map: {} }); // colMonths/*, config/colStoreMap
+  const [qcCfg, setQcCfg] = useState({ months: [], map: {} }); // config/qc-YYYY-MM, config/qcStoreMap
   const [metaBusy, setMetaBusy] = useState(false);
   const [yearData, setYearData] = useState({ year: null, days: null, busy: false });
 
@@ -7866,6 +8346,8 @@ function App() {
       setCsCfg({ map: (sm && sm.map) || {}, coverage: cv || null });
       const colMap = c.find((x) => x.id === 'colStoreMap');
       setColCfg({ months: cm, map: (colMap && colMap.map) || {} });
+      const qcMap = c.find((x) => x.id === 'qcStoreMap');
+      setQcCfg({ months: c.filter((x) => x.id.startsWith(QC_PREFIX) && Array.isArray(x.rows)), map: (qcMap && qcMap.map) || {} });
     } catch (e) { setErr(e.message); }
   }, []);
   useEffect(() => { if (user) loadMeta(); }, [user, loadMeta]);
@@ -8007,7 +8489,7 @@ function App() {
           {err ? <div className="banner"><b>Không tải được dữ liệu:</b>&nbsp;{err}</div>
             : (cur.usesMonth || cur.usesRange || cur.usesWeek) && !data ? <div className="empty">Đang tải số liệu…</div>
               : <Body data={{ ...data, storesMeta, targets, saveStores, saveTargets, metaBusy, lists, reload: load, reloadMeta: loadMeta, goPage: setPage, csStoreMap: csCfg.map, csCoverage: csCfg.coverage,
-                colMonths: colCfg.months, colStoreMap: colCfg.map,
+                colMonths: colCfg.months, colStoreMap: colCfg.map, qcMonths: qcCfg.months, qcStoreMap: qcCfg.map,
                 yearDays: yearData.year === yearOf ? stripHidden(yearData.days, hiddenIds) : null, yearBusy: yearData.busy,
                 trendDays: trend.key === trendFrom + '_' + trendTo ? stripHidden(trend.days, hiddenIds) : null, trendBusy: trend.busy }} />}
         </div>
