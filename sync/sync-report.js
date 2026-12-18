@@ -235,7 +235,20 @@ async function loginOnce(page) {
   await page.goto(`${FABI_BASE_URL}/login`, { waitUntil: 'domcontentloaded', timeout: 60000 });
   // Trang đăng nhập mới (~24/11/2026): ô email là #login_email, bản cũ là name="email_input".
   const email = page.locator('#login_email, input[name="email_input"]').first();
-  await email.waitFor({ timeout: 60000 });
+  /* Không thấy ô email -> ghi rõ trang đang thấy gì (địa chỉ, tiêu đề, các ô nhập, chữ đầu trang) để biết
+     Fabi đổi giao diện, chặn máy GitHub hay đang bảo trì. Chỉ ghi cấu trúc trang đăng nhập — không có
+     mật khẩu, không có doanh thu (repo công khai, log ai cũng đọc được). */
+  await email.waitFor({ timeout: 60000 }).catch(async (e) => {
+    const info = await page.evaluate(() => ({
+      title: document.title,
+      inputs: [...document.querySelectorAll('input')].slice(0, 12).map((i) => [i.id && '#' + i.id, i.name && 'name=' + i.name, 'type=' + i.type, i.placeholder && 'ph=' + i.placeholder].filter(Boolean).join(' ')),
+      buttons: [...document.querySelectorAll('button')].slice(0, 8).map((b) => b.innerText.trim().slice(0, 40)),
+      frames: [...document.querySelectorAll('iframe')].map((f) => (f.src || '').split('?')[0]).slice(0, 5),
+      text: (document.body ? document.body.innerText : '').replace(/\s+/g, ' ').trim().slice(0, 300),
+    })).catch((x) => ({ err: String(x.message || x).slice(0, 120) }));
+    console.log('Trang đăng nhập Fabi đang thấy:', page.url(), JSON.stringify(info));
+    throw e;
+  });
   await email.fill(process.env.FABI_EMAIL);
   await page.locator('#login_password, input[type="password"]').first().fill(process.env.FABI_PASSWORD);
   await page.click('button[type="submit"]');
