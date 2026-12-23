@@ -902,14 +902,17 @@ const slimDay = (d) => {
       dlv: s.dlv ? { revenue: s.dlv.revenue || 0, bills: s.dlv.bills || 0 } : undefined,
       app: s.src && s.src['app-phela'] ? { revenue: s.src['app-phela'].revenue || 0, bills: s.src['app-phela'].bills || 0 } : undefined };
   }
-  /* Tổng từng nhóm món cả chuỗi trong ngày [SL, doanh thu gốc Fabi] - cho bảng Menu 12 tháng */
+  /* Tổng từng nhóm món cả chuỗi trong ngày [SL, doanh thu gốc Fabi] - cho bảng Menu 12 tháng.
+     Dòng mức đường/đá không tính là món (isSugarIce); tiền của chúng (nếu có) giữ ở grpSkip. */
   const grp = {};
+  let grpSkip = 0;
   for (const it of Object.values(d.items || {})) {
+    if (isSugarIce(it.name, it.group)) { grpSkip += it.revenue || 0; continue; }
     const x = (grp[it.group || 'Khác'] ||= [0, 0]);
     x[0] += it.quantity || 0; x[1] += it.revenue || 0;
   }
   return { date: d.date, revenue: d.revenue || 0, bills: d.bills || 0, quantity: d.quantity || 0, commission: d.commission || 0,
-    storeCount: d.storeCount || 0, updatedAt: d.updatedAt, stores, grp };
+    storeCount: d.storeCount || 0, updatedAt: d.updatedAt, stores, grp, grpSkip };
 };
 /* Bộ đệm d05Days bản nhẹ theo THÁNG ('2026-11' -> Promise<ngày[]>): dữ liệu cả năm (AOV 12
    tháng, Menu 12 tháng) và 14 tháng gần nhất (ADS & cơ cấu kênh) chồng lên nhau gần hết,
@@ -5169,6 +5172,10 @@ async function importD05File(file, storesMeta, log) {
     throw new Error('Không đọc được dòng nào. File có đúng là báo cáo D05 của Fabi không?'
       + (rows.info && rows.info.missing.length ? ' Thiếu cột: ' + rows.info.missing.join(', ') : ''));
   }
+  /* File vẫn đọc được nhưng thiếu cột ảnh hưởng doanh thu: báo rõ, không để lệch số trong im lặng */
+  const miss = (rows.info && rows.info.missing) || [];
+  if (miss.includes('commission')) log('⚠ File KHÔNG có cột "Hoa hồng": doanh thu ShopeeFood / BeFood / Xanh Ngon sẽ thấp hơn thực tế.');
+  if (miss.includes('source')) log('⚠ File KHÔNG có cột "Nguồn": không tách được kênh bán và không loại được đơn Ahamove.');
   const byName = {};
   for (const s of storesMeta || []) if (s.storeName) byName[D.keyOf(s.storeName)] = s.id;
   const docs = D.aggregate(rows, byName);
@@ -6980,6 +6987,24 @@ function pmCatOf(group) {
   return 'drink';
 }
 
+/* Mức đường / đá ("50% đường", "Đá 70%", "Ít đá", "Không đường"...): Fabi ghi thành dòng riêng
+   trong nhóm Topping / Gọi thêm, mỗi ly một-hai dòng 0đ, làm sai tỉ trọng SL nên Product mix bỏ
+   ra. Chỉ xét trong ngành topping & gọi thêm, và CẢ TÊN phải là mức đường/đá - topping thật có
+   chữ đường/đá ("Trân châu đường đen", "Thạch đá me") vẫn giữ. */
+const SI_WORD = '(?:luong |do |muc )?(?:duong|da|ngot|sugar|ice)';
+const SI_LEVEL = '(?:\\d+ ?%|khong(?: co| lay)?|it(?: hon)?|nhieu(?: hon)?|vua|giam|them|full|chuan|binh thuong|mac dinh|rieng|de rieng|no|less|normal|extra)';
+const SI_ONE = `(?:${SI_LEVEL} ${SI_WORD}(?: ${SI_LEVEL})?|${SI_WORD} ${SI_LEVEL})`;
+const SI_RE = new RegExp(`^${SI_ONE}(?: ${SI_ONE})*$`);
+const SI_CACHE = new Map();
+function isSugarIce(name, group) {
+  const key = (group || '') + '|' + (name || '');
+  if (!SI_CACHE.has(key)) {
+    const n = noAccent(name).replace(/(\d)\s*%/g, '$1% ').replace(/[^a-z0-9%]+/g, ' ').trim();
+    SI_CACHE.set(key, pmCatOf(group) === 'topping' && SI_RE.test(n));
+  }
+  return SI_CACHE.get(key);
+}
+
 /* d05ItemStores của một khoảng ngày, gộp sẵn theo món × chi nhánh (bỏ chiều ngày) - đọc
    một lần mỗi khoảng trong phiên, đổi miền / AM chỉ lọc lại trên máy. */
 const ITEM_MIX_CACHE = new Map();
@@ -7037,8 +7062,11 @@ function pmItems(src, keep, groupByName) {
 
 /* Món -> nhóm -> ngành hàng, doanh thu quy về trước VAT theo `net` của phạm vi. */
 function pmStats(items, net, storeDays, nDays) {
-  const list = Object.values(items);
-  const gross = list.reduce((a, x) => a + x.gross, 0);
+  const every = Object.values(items);
+  /* Hệ số quy đổi tính trên MỌI dòng (kể cả dòng đường/đá bị bỏ) để tiền các nhóm khác không đổi */
+  const gross = every.reduce((a, x) => a + x.gross, 0);
+  const list = every.filter((x) => !isSugarIce(x.name, x.group));
+  const skipped = every.filter((x) => isSugarIce(x.name, x.group)).sort((a, b) => b.qty - a.qty);
   const f = gross && net ? net / gross : 1;
   const groups = {}, cats = {};
   const rows = list.map((x) => {
@@ -7052,7 +7080,7 @@ function pmStats(items, net, storeDays, nDays) {
     C.qty += r.qty; C.revenue += r.revenue;
   }
   return {
-    rows, groups, cats, storeDays, nDays,
+    rows, groups, cats, storeDays, nDays, skipped,
     qty: rows.reduce((a, r) => a + r.qty, 0), revenue: rows.reduce((a, r) => a + r.revenue, 0),
   };
 }
@@ -7080,7 +7108,7 @@ function pmYear(days, year) {
     let net = 0, sd = 0;
     for (const st of Object.values(d.stores || {})) { net += st.revenue || 0; if (st.revenue > 0) sd++; }
     for (const slot of [m[0], m[mo]]) {
-      slot.net += net; slot.sd += sd;
+      slot.net += net; slot.sd += sd; slot.gross += d.grpSkip || 0;
       for (const [g, [q, r]] of Object.entries(d.grp)) {
         const x = (slot.g[g] ||= { qty: 0, gross: 0 });
         x.qty += q; x.gross += r; slot.gross += r;
@@ -7319,7 +7347,11 @@ function ProductMixSection({ cur, cmp, range, cmpRange, cmpLabel = 'cùng kỳ t
             <div className="card-h">
               <div><h3>Product mix theo nhóm món</h3>
                 <p>{now.nDays} ngày có dữ liệu · {cmpLabel}: {B.nDays} ngày{cmpRange ? ` (${dFull(cmpRange.from)} – ${dFull(cmpRange.to)})` : ''} · doanh thu trước VAT ·
-                  chênh lệch tỉ trọng tính bằng điểm % · tăng trưởng so doanh thu TB mỗi ngày · {cmpShort} = {cmpLabel}{busy ? ' · đang tải…' : ''}</p></div>
+                  chênh lệch tỉ trọng tính bằng điểm % · tăng trưởng so doanh thu TB mỗi ngày · {cmpShort} = {cmpLabel}{busy ? ' · đang tải…' : ''}</p>
+                {now.skipped.length > 0 && (
+                  <p title={now.skipped.map((x) => `${x.name}: ${money(x.qty)}`).join('\n')}>
+                    Không tính {now.skipped.length} dòng mức đường/đá (SL {money(now.skipped.reduce((a, x) => a + x.qty, 0))}): {now.skipped.slice(0, 8).map((x) => x.name).join(', ')}{now.skipped.length > 8 ? '…' : ''}</p>
+                )}</div>
             </div>
             <div className="scroll-x">
               <table className="tb tb-compact pm-tb">
