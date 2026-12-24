@@ -783,7 +783,7 @@ table.tb.tb-compact tr.row-off td.nm{text-decoration:line-through}
 .zb-b.two{grid-template-columns:minmax(0,1fr) minmax(290px,28%)}
 .zb-ch{position:relative;min-height:0;min-width:0;isolation:isolate}
 .zb .ch-tb{max-height:none;min-height:0;background:#FBF6EC;border-radius:16px;padding:4px 10px 10px}
-.zb .ch-tb th{background:#FBF6EC}
+.zb .ch-tb th{background:#FBF6EC}.zb .ch-tb td.r{white-space:nowrap}.zb .bl{font-size:14px;width:26%;right:8%}.zb .bl li{font-size:15px}.zb .bl b{font-size:18px}
 
 @media(max-width:960px){
   .top-right{flex-wrap:wrap}
@@ -794,6 +794,91 @@ table.tb.tb-compact tr.row-off td.nm{text-decoration:line-through}
 }
 @media(max-width:560px){.insight-row{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi-row{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi-row > :is(.hero,:has(.tgt)){grid-column:span 2}}
 @media(prefers-reduced-motion:reduce){.zb,.zb-c{animation:none}}
+
+/* ---------- Bảng toàn cảnh ---------- */
+.board{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-rows:98px;gap:10px;margin-bottom:10px}
+.board > *{min-width:0;min-height:0}
+.b3{grid-column:span 3}.b4{grid-column:span 4}.b5{grid-column:span 5}.b6{grid-column:span 6}.b12{grid-column:1/-1}
+.r2{grid-row:span 2}.r3{grid-row:span 3}
+.bt,.board .card{border-radius:20px}
+.bt{background:var(--card);box-shadow:var(--sh-card);position:relative;overflow:hidden}
+.bt h3{margin:0;font-size:12.5px;font-weight:700;letter-spacing:-.01em}
+.board .zc{height:100%;position:relative;overflow:hidden;transition:transform .3s var(--ease),box-shadow .3s}
+@media(hover:hover){.board .zc:hover,.board .tile:hover{box-shadow:0 14px 34px -10px rgba(90,52,20,.32)}}
+.board .zc .ch-h{padding:10px 8px 0 13px;position:relative;z-index:2}
+.board .zc .ch-h h3{font-size:13px}.board .zc .ch-h p{font-size:10.5px;margin-top:0}
+.board .zc .ch-b{margin:2px 4px 4px}
+.board .zc .zc-t{width:24px;height:24px}
+@media(hover:hover){.board .zc:not(.hero) .sp{position:absolute;right:8px;top:8px;opacity:0;background:var(--card);border-radius:9px;transition:opacity .16s}.board .zc:hover .sp,.board .zc:focus-within .sp{opacity:1!important}}
+.board .zc.flush .ch-b{margin:2px 0 0}
+
+/* Sóng chính */
+.board .zc.hero{background:linear-gradient(180deg,#FFF7E6,#F6E2B8)}
+.board .zc.hero .ch-b{position:absolute;inset:0;margin:0;z-index:3}
+.board .zc.hero .ch-h{pointer-events:none;z-index:4}.board .zc.hero .sp{pointer-events:auto}
+.board .zc.hero .ch-h h3{color:#7A5A30;font-size:13px}
+.board .zc.hero .zc-z{background:rgba(255,255,255,.55)}
+.board .zc.hero .ch-tb{position:relative;z-index:2;flex:1;max-height:none;min-height:0}
+.board .zc.hero:has(.ch-tb) .hero-n{display:none}
+.hero-n{position:relative;z-index:2;padding:0 14px;pointer-events:none;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px}
+.hero-n > b{font-size:42px;font-weight:800;letter-spacing:-.045em;line-height:1.05;color:#2F1A0A}
+.hero-n ul{flex-basis:100%;list-style:none;margin:3px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:2px 12px;font-size:11px;color:#7A5A30}
+.hero-n li{white-space:nowrap}.hero-n li b{color:#2F1A0A}
+.hero-n li i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+
+/* Mặt tối */
+.night,.board .card.night{background:radial-gradient(120% 100% at 80% 0,#5E3716 0,#321C0B 52%,#1F1006 100%);color:#FBEFD6}
+.night :is(h2,h3){color:#FBEFD6}.night :is(p,dt){color:rgba(251,239,214,.62)!important}
+.board .night .sp{background:#3B220E!important}.night .zc-z{background:rgba(251,239,214,.1)}
+.night .zc-t{color:rgba(251,239,214,.75)}.night .zc-t:hover{background:rgba(251,239,214,.16);color:#fff}
+.zb-c.night .zb-t .zc-t{background:rgba(251,239,214,.12)}
+.night .ch-tb,.zb .night .ch-tb,.zb .night .ch-tb th{background:#3B220E;color:#FBEFD6}
+.night .ch-tb :is(td,th){color:#FBEFD6;border-color:rgba(251,239,214,.12)}
+
+/* Bình target */
+.bowl{height:100%;padding:12px 14px;display:flex;flex-direction:column}
+.bowl-r{position:relative;flex:1;min-height:0;display:grid;place-items:center}
+.bowl svg{height:100%;max-width:100%;aspect-ratio:1}
+.bowl-n{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;text-shadow:0 1px 10px rgba(47,26,10,.75)}
+.bowl-n.ink{text-shadow:none}.bowl-n.ink :is(b,span){color:#3B2110!important}
+.bowl-n b{font-size:32px;font-weight:800;letter-spacing:-.04em;line-height:1;color:#fff}.bowl-n span{font-size:11px;font-weight:600;color:#fff;margin-top:3px}
+.wv{animation:wv 5s linear infinite}.wv.b{animation-duration:8s;animation-direction:reverse}
+@keyframes wv{to{transform:translateX(50px)}}
+.bowl dl{display:flex;justify-content:space-between;gap:8px;margin:8px 0 0}
+.bowl dt{font-size:10.5px}.bowl dd{margin:0;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+
+/* Ô chỉ số */
+.tiles{display:grid;grid-template-rows:repeat(3,minmax(0,1fr));gap:10px}
+.tile > div:first-child{position:relative;z-index:1;padding:9px 13px;display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:0 9px;pointer-events:none}
+.tile h3{grid-column:1/-1;font-size:11px;color:var(--txt-3);font-weight:600}
+.tile b{font-size:24px;font-weight:800;letter-spacing:-.035em;line-height:1.15}
+.tile .spark{position:absolute;inset:auto 0 0;height:46%;cursor:crosshair}
+.tile .spark svg,.mini .spark svg{border-radius:0}
+
+/* Danh sách cạnh vòng tròn */
+.bl{position:absolute;z-index:2;right:12px;top:50%;transform:translateY(-38%);width:41%;margin:0;padding:0;list-style:none;display:grid;gap:9px;pointer-events:none}
+.bl li{display:grid;grid-template-columns:12px 1fr auto;align-items:baseline;font-size:11.5px}
+.bl i{width:8px;height:8px;border-radius:50%}.bl b{font-size:14px}.bl small{grid-column:2/-1;color:var(--txt-3);font-size:10.5px}
+
+/* Sóng từng chi nhánh */
+.minis{padding:12px 14px 14px}
+.minis{margin-bottom:10px}
+.minis-h{display:flex;align-items:baseline;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.minis-h p{margin:0;font-size:11px;color:var(--txt-3)}.minis-h .seg{margin-left:auto}
+.minis-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:7px}
+.mini{position:relative;height:74px;border-radius:13px;background:#FBF5E9;overflow:hidden;text-align:left;display:grid;grid-template-columns:1fr auto;align-content:start;padding:6px 9px;gap:0 6px;transition:transform .2s var(--ease),box-shadow .2s}
+.mini:hover{transform:translateY(-2px);box-shadow:0 8px 18px -6px rgba(90,52,20,.35)}
+.mini > span{grid-column:1/-1;font-size:10.5px;color:#6F6050;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini > b{font-size:13px;font-weight:800;letter-spacing:-.02em}.mini > em{font-style:normal;font-size:10.5px;font-weight:700;align-self:center}
+.mini .spark{position:absolute;inset:auto 0 0;height:32px}.mini .spark-t{display:none}
+
+@media(max-width:1180px){.b3{grid-column:span 6}.b4,.b5,.b6{grid-column:1/-1}}
+@media(max-width:760px){
+  .board{grid-auto-rows:92px}.board > *{grid-column:1/-1}
+  .board .zc.hero .zc-w{display:none}.hero-n > b{font-size:36px}
+  .minis-g{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(prefers-reduced-motion:reduce){.wv{animation:none}}
 </style>
 </head>
 <body>
@@ -1468,12 +1553,12 @@ const hasLabels = (o) => mainSeries(o).some((x) => x.label && x.label.show);
 /* Đổi sóng <-> cột: mọi chuỗi chính cùng loại, từ 5 mốc trở lên */
 const canSwap = (o) => isTrend(o) && nCat(o) >= 5 && !hasLabels(o) && mainSeries(o).every((x) => x.type === mainSeries(o)[0].type || x.wave);
 const canAvg = (o) => isTrend(o) && nCat(o) > 2 && !mainSeries(o)[0].stack;
-const zoomKind = (o) => (isTrend(o) && nCat(o) >= 6 ? 'x' : isRank(o) && nCat(o) >= 8 ? 'y' : isXY(o) ? 'xy' : o && o.geo ? 'geo' : '');
+const zoomKind = (o) => (o && o.raw ? (o.raw === '-' ? '' : o.raw) : isTrend(o) && nCat(o) >= 6 ? 'x' : isRank(o) && nCat(o) >= 8 ? 'y' : isXY(o) ? 'xy' : o && o.geo ? 'geo' : '');
 
 const numOf = (d) => { const v = d && typeof d === 'object' && !Array.isArray(d) ? d.value : d; return typeof v === 'number' && isFinite(v) ? v : null; };
 const rgbOf = (h) => { const m = /^#([0-9a-f]{6})$/i.exec(h || ''); if (!m) return null; const n = parseInt(m[1], 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
 const hexA = (h, a) => { const c = rgbOf(h); return c ? `rgba(${c},${a})` : h; };
-const mixTo = (h, to, k) => { const c = rgbOf(h); return c ? 'rgb(' + c.map((v, i) => Math.round(v + (to[i] - v) * k)) + ')' : h; };
+const mixTo = (h, to, k) => { const c = rgbOf(h); return c ? '#' + c.map((v, i) => Math.round(v + (to[i] - v) * k).toString(16).padStart(2, '0')).join('') : h; };
 const pale = (h) => { const c = rgbOf(h); return !!c && c[0] + c[1] + c[2] > 630; }; // màu nhạt của kỳ so sánh / target
 const lighter = (h, k) => mixTo(h, [255, 246, 226], k), darker = (h, k) => mixTo(h, [38, 18, 4], k);
 /* Mặt trên sáng, chìm xuống thì đậm - như ánh trên mặt sóng */
@@ -1493,6 +1578,10 @@ const axisFmt = (o, s) => { const ax = (Array.isArray(o.yAxis) ? o.yAxis[s.yAxis
 
 function zsUp(o, { swap, avg, solo } = {}) {
   if (!o || !o.series) return o;
+  if (o.raw) { // biểu đồ của bảng toàn cảnh tự lo phần vẽ, ở đây chỉ gắn phần phóng
+    const { raw, ...rest } = o, z = (id, ax) => ({ id, type: 'inside', ...ax, filterMode: 'none', zoomOnMouseWheel: solo ? true : 'ctrl', moveOnMouseWheel: false, moveOnMouseMove: true, disabled: !FINE_PTR && !solo, minValueSpan: raw === 'x' ? 2 : undefined });
+    return raw === '-' ? rest : { ...rest, dataZoom: raw === 'x' ? [z('zi', { xAxisIndex: 0 })] : [z('zi', { xAxisIndex: 0 }), z('zy', { yAxisIndex: 0 })] };
+  }
   const trend = isTrend(o), rank = isRank(o), n = nCat(o), all = seriesOf(o), mains = mainSeries(o);
   const bars = mains.filter((x) => x.type === 'bar'), stacked = bars.length > 1 && bars.every((x) => x.stack && x.stack === bars[0].stack);
   const scaled = trend && !!one(o.yAxis).scale;
@@ -1729,22 +1818,22 @@ const ZBtn = ({ icon: I, label, on, className, ...p }) => (
 );
 
 /* Lưu biểu đồ thành ảnh PNG có sẵn tiêu đề - gửi thẳng vào Zalo được */
-function saveChart(chart, title, sub) {
+function saveChart(chart, title, sub, dark) {
   const img = new Image();
   img.onload = () => {
     const k = 2, pad = 28 * k, head = 70 * k;
     const cv = document.createElement('canvas');
     cv.width = img.width + pad * 2; cv.height = img.height + head + pad;
     const g = cv.getContext('2d');
-    g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height);
-    g.fillStyle = INK.txt; g.font = `700 ${19 * k}px ${FONT}`; g.fillText(title, pad, 36 * k, cv.width - pad * 2);
+    g.fillStyle = dark ? '#2B1809' : '#fff'; g.fillRect(0, 0, cv.width, cv.height);
+    g.fillStyle = dark ? '#FBEFD6' : INK.txt; g.font = `700 ${19 * k}px ${FONT}`; g.fillText(title, pad, 36 * k, cv.width - pad * 2);
     if (sub) { g.fillStyle = INK.mute; g.font = `400 ${12 * k}px ${FONT}`; g.fillText(sub, pad, 56 * k, cv.width - pad * 2); }
     g.drawImage(img, pad, head);
     const a = document.createElement('a');
     a.download = noAccent(title).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.png';
     a.href = cv.toDataURL('image/png'); a.click();
   };
-  img.src = chart.getDataURL({ pixelRatio: 2, backgroundColor: '#fff' });
+  img.src = chart.getDataURL({ pixelRatio: 2, backgroundColor: dark ? '#2B1809' : '#fff' });
 }
 
 /* Chiều cao gọn: biểu đồ thấp lại để một màn hình thấy được nhiều hơn; bảng xếp hạng tính theo số
@@ -1757,7 +1846,7 @@ const compactH = (o, h = 260) => {
 
 /* Thẻ biểu đồ gọn: tiêu đề, dòng TB / cao / thấp của đoạn đang xem, cụm nút phóng - đổi dạng -
    bảng số - mở lớn. Bảng số đọc được mọi giá trị mà không cần rê chuột hay phân biệt màu. */
-function ChartCard({ title, sub, tag, height, option, onClick, table, extra, empty }) {
+function ChartCard({ title, sub, tag, height, option, onClick, table, extra, empty, bare, cls: skin, lead, side }) {
   const [view, setView] = useState('chart');
   const [swap, setSwap] = useState(false);
   const [avg, setAvg] = useState(false);
@@ -1775,8 +1864,8 @@ function ChartCard({ title, sub, tag, height, option, onClick, table, extra, emp
     document.body.style.overflow = 'hidden';
     return () => { removeEventListener('keydown', k); document.body.style.overflow = o; };
   }, [big]);
-  const sw = !empty && canSwap(option), av = !empty && canAvg(option), kind = empty ? '' : zoomKind(option);
-  const st = useMemo(() => (empty ? null : chartStats(option, win)), [option, win, empty]);
+  const own = !empty && option && !option.raw, sw = own && canSwap(option), av = own && canAvg(option), kind = empty ? '' : zoomKind(option);
+  const st = useMemo(() => (empty || bare ? null : chartStats(option, win)), [option, win, empty]);
   const n = nCat(option), ms = mainSeries(option), allBar = ms.length > 0 && ms.every((x) => x.type === 'bar');
   const startWave = !allBar || (ms.length > 1 && ms.every((x) => x.stack)) || (ms.length <= 2 && n >= 7), waveNow = startWave !== swap;
   const tools = (ref, c) => (
@@ -1793,7 +1882,7 @@ function ChartCard({ title, sub, tag, height, option, onClick, table, extra, emp
     </div>
   );
   return (
-    <div className="card zc" style={{ marginBottom: 0 }}>
+    <div className={cls('card zc', bare && 'bare', skin)} style={{ marginBottom: 0 }}>
       <div className="ch-h">
         <div className="zc-tt">
           <h3>{title}</h3>
@@ -1807,24 +1896,25 @@ function ChartCard({ title, sub, tag, height, option, onClick, table, extra, emp
           {!empty && <ZBtn icon={ZI.big} label="Mở lớn" onClick={open} />}
         </div>
       </div>
+      {lead}{!empty && view === 'chart' && side}
       {!empty && view === 'chart' && stats}
       {empty ? <div className="empty" style={{ padding: '28px 20px' }}>{empty}</div>
         : view === 'table' && table ? <div className="ch-tb">{table}</div>
-          : <div className="ch-b" style={{ minHeight: compactH(option, height) }}><EChart option={option} fill onClick={onClick} mods={mods} api={api} onZoom={big ? null : setWin} /></div>}
+          : <div className="ch-b" style={{ minHeight: bare ? 0 : compactH(option, height) }}><EChart option={option} fill onClick={onClick} mods={mods} api={api} onZoom={big ? null : setWin} /></div>}
       {big && ReactDOM.createPortal(
         <div className="zb" role="dialog" aria-modal="true" aria-label={String(title)} onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}>
-          <div className="zb-c">
+          <div className={cls('zb-c', skin === 'night' && 'night')}>
             <div className="zb-h">
               <div className="zc-tt"><h2>{title}</h2>{sub && <p>{sub}</p>}</div>
               <div className="zb-t">
                 {tools(apiBig, '')}
-                <ZBtn icon={ZI.img} label="Lưu ảnh PNG" onClick={() => apiBig.current && saveChart(apiBig.current.chart, String(title), typeof sub === 'string' ? sub : '')} />
+                <ZBtn icon={ZI.img} label="Lưu ảnh PNG" onClick={() => apiBig.current && saveChart(apiBig.current.chart, String(title), typeof sub === 'string' ? sub : '', skin === 'night')} />
                 <ZBtn icon={ZI.x} label="Đóng (Esc)" className="zb-x" autoFocus onClick={close} />
               </div>
             </div>
             {stats}
             <div className={cls('zb-b', table && 'two')}>
-              <div className="zb-ch"><EChart option={option} fill onClick={onClick} mods={mods} api={apiBig} onZoom={setWin} solo /></div>
+              <div className="zb-ch"><EChart option={option} fill onClick={onClick} mods={mods} api={apiBig} onZoom={setWin} solo />{side}</div>
               {table && <div className="ch-tb">{table}</div>}
             </div>
           </div>
@@ -3031,14 +3121,16 @@ function weekdayForecast(byDate, from, to) {
   if (!A) return null;
   const est = (k) => { const x = A.w[wdNum(k)]; return x ? x.s / x.n : A.all; };
   let total = 0, actual = 0, estDays = 0;
+  const days = {};
   for (let k = from; k <= to; k = dAdd(k, 1)) {
-    const v = (byDate[k] && byDate[k].revenue) || 0;
+    const v = (byDate[k] && byDate[k].revenue) || 0, t0 = total;
     actual += v;
     if (k === td) { total += Math.max(v, est(k)); if (v < est(k)) estDays++; }
     else if (k < td && v > 0) total += v;
     else { total += est(k); estDays++; }
+    days[k] = total - t0;
   }
-  return { total, actual, estDays };
+  return { total, actual, estDays, days };
 }
 
 /* Gộp một bộ số đã summarize theo THỨ cho các cửa hàng qua keep(). Mỗi thứ: tổng doanh thu,
@@ -4292,6 +4384,304 @@ function BranchBlock({ slice, sliceAll, prevSlice, meta, targetByStore, toggle, 
   );
 }
 
+/* =====================================================================
+   BẢNG TOÀN CẢNH - đầu trang Summary và Weekly
+   Gom cả kỳ vào một màn hình: sóng doanh thu theo nguồn, bình target, lịch nhiệt, miền, thứ,
+   dòng tiền miền -> nguồn, bản đồ sao chi nhánh, món bán, đường về đích, tăng giảm, ADS tỉnh,
+   AOV, và một con sóng nhỏ cho TỪNG chi nhánh. Mọi ô đều rê đọc số, bấm mở lớn được.
+   ===================================================================== */
+const NIGHT = { txt: '#FBEFD6', mute: 'rgba(251,239,214,.62)', line: 'rgba(251,239,214,.12)' };
+const NIGHT_REGION = { 'Miền Bắc': '#FFE3A3', 'Miền Trung': '#C9702E', 'Miền Nam': '#F0A637' };
+const dot = (c) => `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${c};margin-right:6px"></span>`;
+const signPct = (g) => (g == null ? '—' : (g >= 0 ? '+' : '') + pct1(g));
+
+/* Doanh thu từng ngày tách theo nguồn (đáy = nguồn lớn nhất). Chia đúng doanh thu của ngày nên cộng lại luôn khớp */
+function heroLayers(cur, keep, dayKeys, byDate) {
+  const src = sourceSlice(cur, keep), keys = srcChartRows(src.rows);
+  const out = keys.map((r) => ({ name: r.name, color: srcColor(r.k), data: [] })), rest = { name: 'Chưa tách nguồn', color: '#F6E7C8', data: [] };
+  for (const k of dayKeys) {
+    const rev = (byDate[k] && byDate[k].revenue) || 0, v = keys.map((r) => Math.max(0, srcDayVal(src.byDate[k], r.k, 'revenue'))), s = v.reduce((a, x) => a + x, 0), f = s > rev && s ? rev / s : 1;
+    out.forEach((l, i) => l.data.push(v[i] * f)); rest.data.push(Math.max(0, rev - s * f));
+  }
+  return [...out, rest].map((l) => ({ ...l, sum: l.data.reduce((a, x) => a + x, 0) })).filter((l, _, a) => l.sum > a.reduce((t, x) => t + x.sum, 0) * 0.003);
+}
+
+/* Bình target: mực nước = % đã đạt, vòng ngoài = % dự báo tới hết kỳ. Mặt nước tự gợn sóng */
+function TargetBowl({ target, achieve, fc, fcValue, label }) {
+  const lv = achieve == null ? 0 : Math.max(0, Math.min(100, achieve)), y = 100 - lv, R = 47, C = 2 * Math.PI * R;
+  const wave = (a, h) => { let d = `M-100 ${a}`; for (let x = -100; x < 200; x += 50) d += ` q12.5 ${-h} 25 0 t25 0`; return d + ' V120 H-100Z'; };
+  return (
+    <div className="bt night bowl">
+      <h3>{label}</h3>
+      <div className="bowl-r">
+        <svg viewBox="0 0 100 100" role="img" aria-label={achieve == null ? 'Chưa có target' : 'Đạt ' + pct1(achieve) + ' target'}>
+          <defs>
+            <clipPath id="bowlC"><circle cx="50" cy="50" r="41" /></clipPath>
+            <linearGradient id="bowlA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#FFDF97" /><stop offset="1" stopColor="#C07E26" /></linearGradient>
+            <linearGradient id="bowlB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#C98A31" /><stop offset="1" stopColor="#7A4A18" /></linearGradient>
+          </defs>
+          <circle cx="50" cy="50" r={R} fill="none" stroke="rgba(251,239,214,.14)" strokeWidth="3" />
+          {fc != null && <circle cx="50" cy="50" r={R} fill="none" stroke="#F3C76F" strokeWidth="3" strokeLinecap="round" strokeDasharray={`${C * Math.min(1, fc / 100)} ${C}`} transform="rotate(-90 50 50)" />}
+          <circle cx="50" cy="50" r="41" fill="rgba(251,239,214,.07)" />
+          <g clipPath="url(#bowlC)"><g transform={`translate(0 ${9 + y * 0.82})`}><path className="wv b" d={wave(-1, 5)} fill="url(#bowlB)" /><path className="wv a" d={wave(1.5, 4)} fill="url(#bowlA)" /></g></g>
+        </svg>
+        <div className={cls('bowl-n', lv >= 55 && 'ink')}><b>{achieve == null ? '—' : pct1(achieve)}</b><span>đã đạt</span></div>
+      </div>
+      <dl>
+        <div><dt>Target</dt><dd>{target ? unit(target) : '—'}</dd></div>
+        {fcValue ? <div><dt>Dự báo cuối kỳ</dt><dd>{unit(fcValue)}</dd></div> : null}
+        <div><dt>FC%</dt><dd>{fc == null ? '—' : pct1(fc)}</dd></div>
+      </dl>
+    </div>
+  );
+}
+
+/* Ô chỉ số có sóng tràn đáy */
+const WaveTile = ({ label, value, cur, prev, data, color, delta }) => (
+  <div className="bt tile">
+    <div><h3>{label}</h3><b>{value}</b>{cur != null && prev ? <Delta cur={cur} prev={prev} label={delta} /> : null}</div>
+    <Spark values={data} color={color} />
+  </div>
+);
+
+function Board({ cur, prev, slice, prevSlice, meta, dayKeys, prevDayKeys, tgt, targetTotal, achieve, fcPct, fc, tgtFrom, tgtTo, tgtLabel, dayTarget, word, aov, cityRows, heroTable, heroTitle, toggle, adsTarget, picked }) {
+  const by = (k) => slice.byDate[k] || {};
+  const rev = dayKeys.map((k) => by(k).revenue || 0), n = dayKeys.length, week = n <= 8;
+  const hero = useMemo(() => heroLayers(cur, slice.keep, dayKeys, slice.byDate), [cur, slice, dayKeys]);
+  const prevRev = useMemo(() => prevDayKeys && prevDayKeys.map((k) => (prevSlice.byDate[k] ? Math.round(prevSlice.byDate[k].revenue) : null)), [prevDayKeys, prevSlice]);
+  const lastI = rev.reduce((a, v, i) => (v ? i : a), -1);
+  const total = slice.revenue || 1;
+
+  const heroOption = useMemo(() => {
+    const cut = (a) => a.map((v, i) => (i > lastI ? null : Math.round(v)));
+    const line = (name, data, color, extra) => ({ name, type: 'line', silent: true, data, showSymbol: false, smooth: 0.4, smoothMonotone: 'x', z: 8, itemStyle: { color }, lineStyle: { color, width: 1.6, type: [5, 5] }, tooltip: { show: false }, ...extra });
+    return {
+      raw: 'x', ...ANIM, animationDuration: 1300,
+      grid: { left: 0, right: 0, top: window.innerWidth < 560 ? 132 : 114, bottom: 0 },
+      tooltip: { ...TIP, trigger: 'axis', confine: true, axisPointer: { type: 'line', z: 9, lineStyle: { color: '#fff', width: 1.4, type: [4, 4] } },
+        formatter: (ps) => { const i = ps[0].dataIndex, k = dayKeys[i], p = prevRev && prevRev[i];
+          return `<b>${wdOf(k)} · ${dFull(k)}</b><br/>Doanh thu <b>${money(rev[i])} đ</b>${p ? `<br/>${word.prevCap} <b>${money(p)}</b> · ${signPct(pctDiff(rev[i], p))}` : ''}${dayTarget ? `<br/>Target/ngày ${money(dayTarget)}` : ''}<br/>`
+            + [...hero].reverse().map((l) => `${dot(l.color)}${l.name} <b>${money(l.data[i])}</b> · ${pct1(rev[i] ? l.data[i] / rev[i] * 100 : 0)}`).join('<br/>'); } },
+      xAxis: { type: 'category', boundaryGap: false, data: dayKeys.map((k) => (week ? wdOf(k) + ' ' : '') + dShort(k)), axisLine: { show: false }, axisTick: { show: false }, z: 10,
+        axisLabel: { inside: true, margin: 9, color: 'rgba(255,255,255,.9)', fontSize: 11, fontWeight: 600, fontFamily: FONT, showMinLabel: false, showMaxLabel: false, hideOverlap: true } },
+      yAxis: { type: 'value', show: false, max: (v) => Math.max(v.max, dayTarget || 0) * 1.03 },
+      series: [
+        ...hero.map((l) => ({ name: l.name, type: 'line', stack: 'h', smooth: 0.42, smoothMonotone: 'x', symbol: 'circle', symbolSize: 8, showSymbol: false, data: cut(l.data),
+          lineStyle: { width: 1, color: 'rgba(255,255,255,.55)' }, itemStyle: { color: l.color, borderColor: '#fff', borderWidth: 2 }, areaStyle: { opacity: 1, color: waveFill(l.color) }, emphasis: { focus: 'none' } })),
+        ...(prevRev ? [line(word.prevCap, prevRev, '#fff', { lineStyle: { color: '#FFF6DF', width: 2, type: 'solid', shadowColor: 'rgba(74,41,15,.55)', shadowBlur: 5 } })] : []),
+        ...(dayTarget ? [line('Target/ngày', dayKeys.map(() => Math.round(dayTarget)), '#4A290F', { lineStyle: { color: '#4A290F', width: 1.3, type: [5, 5], opacity: 0.75 } })] : []),
+      ],
+    };
+  }, [hero, prevRev, dayKeys, dayTarget, lastI]);
+
+  /* Lịch nhiệt: kỳ dài thì tuần × thứ; xem một tuần thì tỉnh × ngày */
+  const heat = useMemo(() => {
+    let xs, ys, cells;
+    if (!week) {
+      const mon = (k) => dAdd(k, -((wdNum(k) + 6) % 7)), ws = [...new Set(dayKeys.map(mon))];
+      xs = WD_ORDER.map((w) => WD[w]); ys = ws.map((w) => dShort(w));
+      cells = dayKeys.map((k) => ({ x: (wdNum(k) + 6) % 7, y: ws.indexOf(mon(k)), v: by(k).revenue || 0, t: String(+k.slice(8)), tip: `${wdOf(k)} · ${dFull(k)}` })).filter((c) => c.v);
+    } else {
+      const agg = {};
+      dayKeys.forEach((k, i) => { for (const [id, st] of Object.entries((cur.days[k] || {}).stores || {})) if (slice.keep(id)) { const c = (meta[id] || {}).city || UNASSIGNED; (agg[c] ||= dayKeys.map(() => 0))[i] += st.revenue || 0; } });
+      const top = Object.entries(agg).map(([c, a]) => ({ c, a, s: a.reduce((x, v) => x + v, 0) })).sort((a, b) => b.s - a.s).slice(0, 6);
+      xs = dayKeys.map(wdOf); ys = top.map((t) => t.c);
+      cells = top.flatMap((t, y) => { const f = t.a.filter((v) => v), m = f.reduce((a, v) => a + v, 0) / (f.length || 1) || 1; return t.a.map((v, x) => ({ x, y, v: v / m * 100, t: String(Math.round(v / m * 100)), tip: `${t.c} · ${wdOf(dayKeys[x])} ${dShort(dayKeys[x])}`, r: v })).filter((c) => c.r); });
+    }
+    const vs = cells.map((c) => c.v), lo = Math.min(...vs), hi = Math.max(...vs);
+    return {
+      raw: '-', ...ANIM, grid: { left: week ? 74 : 40, right: 12, top: 20, bottom: 10 },
+      tooltip: { ...TIP, confine: true, formatter: (p) => `<b>${p.data.tip}</b><br/>Doanh thu <b>${money(p.data.r || p.data.v)} đ</b>${week ? `<br/>${fix(p.data.v, 0)}% mức trung bình của tỉnh này` : ''}` },
+      xAxis: { type: 'category', data: xs, position: 'top', axisLine: { show: false }, axisTick: { show: false }, axisLabel: { color: INK.mute, fontSize: 10.5, fontFamily: FONT, margin: 6, interval: 0 } },
+      yAxis: { type: 'category', data: ys, inverse: true, axisLine: { show: false }, axisTick: { show: false }, axisLabel: { color: INK.mute, fontSize: 10, fontFamily: FONT, margin: 6, width: 66, overflow: 'truncate' } },
+      visualMap: { show: false, min: lo, max: hi, dimension: 2, inRange: { color: ['#FBF0DA', '#EFCF90', '#D39B45', '#9A6121', '#4A290F'] } },
+      series: [{ type: 'heatmap', itemStyle: { borderColor: '#fff', borderWidth: 3, borderRadius: 8 }, emphasis: { itemStyle: { borderColor: '#2A1C10', borderWidth: 2 } },
+        label: { show: true, fontSize: 11, fontWeight: 700, fontFamily: FONT, formatter: (p) => p.data.t },
+        data: cells.map((c) => ({ value: [c.x, c.y, c.v], v: c.v, r: c.r, t: c.t, tip: c.tip, label: { color: (c.v - lo) / (hi - lo || 1) > 0.42 ? '#fff' : '#5A3414' } })) }],
+    };
+  }, [cur, slice, dayKeys, meta]);
+
+  /* Nguồn đơn: hoa hồng gió - bán kính theo doanh thu */
+  const roseOption = {
+    raw: '-', ...ANIM, tooltip: { ...TIP, confine: true, formatter: (p) => `<b>${p.name}</b><br/>Doanh thu <b>${money(p.data.r)} đ</b><br/>Tỉ trọng <b>${pct1(p.data.r / total * 100)}</b>` },
+    legend: { orient: 'vertical', right: 6, top: 'middle', icon: 'circle', itemWidth: 8, itemHeight: 8, itemGap: 6, textStyle: { color: INK.txt, fontSize: 11, fontFamily: FONT, rich: { a: { width: 74, color: '#6F6050', fontSize: 11, fontFamily: FONT }, b: { fontWeight: 700, fontSize: 11, fontFamily: FONT } } },
+      formatter: (nm) => { const l = hero.find((x) => x.name === nm); return `{a|${nm}}{b|${l ? pct1(l.sum / total * 100) : ''}}`; } },
+    series: [{ type: 'pie', roseType: 'area', radius: ['20%', '100%'], center: ['28%', '56%'], label: { show: false }, itemStyle: { borderRadius: 7, borderColor: '#fff', borderWidth: 2 }, emphasis: { scaleSize: 6 },
+      data: hero.map((l) => ({ name: l.name, value: Math.sqrt(l.sum), r: l.sum, itemStyle: { color: waveFill(l.color) } })) }],
+  };
+  const roseTable = <table><thead><tr><th>Nguồn</th><th className="r">Doanh thu</th><th className="r">Tỉ trọng</th></tr></thead><tbody>{hero.map((l) => <tr key={l.name}><td>{swatchOf(l.color)}{l.name}</td><td className="r">{moneyD(l.sum)}</td><td className="r">{pct1(l.sum / total * 100)}</td></tr>)}</tbody></table>;
+
+  /* Miền: vòng đạt target */
+  const regions = useMemo(() => {
+    const a = {}, slot = (id) => { const rg = (meta[id] || {}).region || UNASSIGNED; return (a[rg] ||= { name: rg, rev: 0, tg: 0 }); };
+    for (const st of slice.stores) slot(st.id).rev += st.revenue;
+    for (const [id, v] of Object.entries(tgt || {})) if (slice.keep(id)) slot(id).tg += v;
+    return Object.values(a).filter((r) => r.rev > 0).sort((x, y) => x.rev - y.rev).slice(-5);
+  }, [slice, tgt, meta]);
+  const hasTg = regions.some((r) => r.tg > 0), ringVal = (r) => (hasTg ? (r.tg ? r.rev / r.tg * 100 : 0) : r.rev / total * 100), ringMax = Math.max(100, ...regions.map(ringVal));
+  const ringOption = {
+    raw: '-', ...ANIM, animationDuration: 1300, tooltip: { ...TIP, confine: true, formatter: (p) => { const r = regions[p.dataIndex]; return `<b>${r.name}</b><br/>Doanh thu <b>${money(r.rev)} đ</b> · ${pct1(r.rev / total * 100)}${r.tg ? `<br/>Target ${money(r.tg)} đ<br/>Đạt <b>${pct1(r.rev / r.tg * 100)}</b>` : ''}`; } },
+    polar: { center: ['27%', '50%'], radius: ['28%', '94%'] }, angleAxis: { max: ringMax * (hasTg ? 1 : 1.3), startAngle: 90, show: false }, radiusAxis: { type: 'category', data: regions.map((r) => r.name), show: false },
+    series: [{ type: 'bar', coordinateSystem: 'polar', roundCap: true, barWidth: regions.length < 3 ? 18 : '62%', showBackground: true, backgroundStyle: { color: '#F7EEDD' }, data: regions.map((r) => ({ value: ringVal(r), itemStyle: { color: REGION_COLOR[r.name] || INK.axis } })) }],
+  };
+  const ringList = <ul className="bl">{[...regions].reverse().map((r) => <li key={r.name}><i style={{ background: REGION_COLOR[r.name] || INK.axis }} /><span>{r.name}</span><b>{pct1(ringVal(r))}</b><small>{unit(r.rev)}</small></li>)}</ul>;
+
+  /* Nhịp theo thứ: vòng tròn 7 cánh */
+  const wd = useMemo(() => ({ a: weekdayAgg(cur, slice.keep).rows, b: weekdayAgg(prev, slice.keep).rows }), [cur, prev, slice]);
+  const wdMax = Math.max(...wd.a.map((r) => r.perDay), 1), wdMin = Math.min(...wd.a.filter((r) => r.perDay).map((r) => r.perDay));
+  const dialOption = {
+    raw: '-', ...ANIM, tooltip: { ...TIP, trigger: 'axis', confine: true, axisPointer: { type: 'shadow', shadowStyle: { color: 'rgba(156,101,33,.08)' } }, formatter: (ps) => { const i = ps[0].dataIndex, a = wd.a[i], b = wd.b[i]; return `<b>${a.long}</b><br/>TB mỗi ngày <b>${money(a.perDay)} đ</b>${b.perDay ? `<br/>${word.prevCap} ${money(b.perDay)} · ${signPct(pctDiff(a.perDay, b.perDay))}` : ''}`; } },
+    polar: { center: ['50%', '50%'], radius: ['14%', '76%'] },
+    angleAxis: { type: 'category', data: wd.a.map((r) => r.name), axisLine: { show: false }, axisTick: { show: false }, axisLabel: { color: INK.txt, fontSize: 11, fontWeight: 700, fontFamily: FONT, margin: 7 } },
+    radiusAxis: { type: 'value', max: wdMax * 1.02, splitNumber: 3, axisLabel: { show: false }, axisLine: { show: false }, axisTick: { show: false }, splitLine: { lineStyle: { color: '#F0E6D4' } } },
+    series: [
+      { name: 'Kỳ này', type: 'bar', coordinateSystem: 'polar', barWidth: '82%', data: wd.a.map((r) => ({ value: Math.round(r.perDay), itemStyle: { borderRadius: 7, color: waveFill(mixTo('#EBC987', [90, 52, 20], (r.perDay - wdMin) / (wdMax - wdMin || 1))) } })) },
+    ],
+  };
+
+  /* Dòng tiền miền -> nguồn */
+  const flow = useMemo(() => {
+    const L = {}, names = {};
+    for (const [k, v] of Object.entries(cur.bySource || {})) names[k] = v.name;
+    for (const d of Object.values(cur.days || {})) for (const [id, st] of Object.entries(d.stores || {})) {
+      if (!slice.keep(id) || !st.src) continue;
+      const rg = (meta[id] || {}).region || UNASSIGNED;
+      for (const [k, v] of Object.entries(st.src)) if (v.revenue > 0) { const nm = SRC_META[k] ? srcLabel(k, names[k]) : 'Khác'; (L[rg] ||= {})[nm] = (L[rg][nm] || 0) + v.revenue; }
+    }
+    return L;
+  }, [cur, slice, meta]);
+  const flowSrc = [...new Set(Object.values(flow).flatMap(Object.keys))], colorOfSrc = (nm) => (hero.find((l) => l.name === nm) || {}).color || INK.axis;
+  const flowOption = {
+    raw: '-', ...ANIM, tooltip: { ...TIP, confine: true, formatter: (p) => (p.dataType === 'edge' ? `<b>${p.data.source} → ${p.data.target}</b><br/>${money(p.data.value)} đ · ${pct1(p.data.value / total * 100)}` : `<b>${p.name}</b><br/>${money(p.value)} đ · ${pct1(p.value / total * 100)}`) },
+    series: [{ type: 'sankey', left: 8, right: 118, top: 10, bottom: 12, nodeWidth: 12, nodeGap: 9, layoutIterations: 48, draggable: false, emphasis: { focus: 'adjacency', lineStyle: { opacity: 0.75 } }, blur: { lineStyle: { opacity: 0.1 } },
+      label: { color: INK.txt, fontSize: 11, fontWeight: 600, fontFamily: FONT, formatter: (p) => `${p.name}  {v|${unit(p.value)}}`, rich: { v: { color: '#85796B', fontSize: 10.5, fontFamily: FONT } } },
+      lineStyle: { color: 'gradient', opacity: 0.42, curveness: 0.5 }, itemStyle: { borderWidth: 0, borderRadius: 5 },
+      data: [...Object.keys(flow).map((nm) => ({ name: nm, itemStyle: { color: REGION_COLOR[nm] || INK.axis } })), ...flowSrc.map((nm) => ({ name: nm, itemStyle: { color: colorOfSrc(nm) } }))],
+      links: Object.entries(flow).flatMap(([a, o]) => Object.entries(o).map(([b, v]) => ({ source: a, target: b, value: Math.round(v) }))) }],
+  };
+
+  /* Từng chi nhánh: doanh thu, tăng trưởng, sóng ngày */
+  const stores = useMemo(() => {
+    const p = {}; for (const st of prevSlice.stores) p[st.id] = st.revenue;
+    return slice.stores.filter((st) => st.revenue > 0).map((st) => { const m = meta[st.id] || {}; return { id: st.id, name: storeShort(m.storeName || st.name), region: m.region || UNASSIGNED, city: m.city || '', rev: st.revenue, bills: st.bills, ads: st.days ? st.revenue / st.days : 0, g: p[st.id] ? pctDiff(st.revenue, p[st.id]) : null, tg: (tgt || {})[st.id] || 0,
+      days: dayKeys.map((k) => { const x = ((cur.days[k] || {}).stores || {})[st.id]; return (x && x.revenue) || 0; }) }; }).sort((a, b) => b.rev - a.rev);
+  }, [slice, prevSlice, meta, cur, dayKeys, tgt]);
+  const grown = stores.filter((r) => r.g != null), maxB = Math.max(...stores.map((r) => r.bills), 1), regs = [...new Set(grown.map((r) => r.region))].sort();
+  const skyPt = (r) => ({ name: r.name, id: r.id, value: [r.ads, r.g], r, symbolSize: 7 + Math.sqrt(r.bills / maxB) * 19 });
+  const skyOption = {
+    raw: 'xy', ...ANIM, grid: { left: 42, right: 16, top: 30, bottom: 28 },
+    tooltip: { ...TIP, confine: true, formatter: (p) => `<b>${p.data.name}</b><br/>${p.data.r.city} · ${p.data.r.region}<br/>ADS <b>${money(p.data.r.ads)} đ</b><br/>Doanh thu <b>${money(p.data.r.rev)} đ</b><br/>${word.delta} <b>${signPct(p.data.r.g)}</b><br/>Hoá đơn ${money(p.data.r.bills)}` },
+    legend: { top: 0, right: 8, icon: 'circle', itemWidth: 8, itemHeight: 8, itemGap: 10, textStyle: { color: NIGHT.mute, fontSize: 10.5, fontFamily: FONT }, inactiveColor: 'rgba(251,239,214,.25)', data: regs },
+    xAxis: { type: 'value', scale: true, splitNumber: 4, axisLine: { show: false }, axisTick: { show: false }, splitLine: { lineStyle: { color: NIGHT.line } }, axisLabel: { color: NIGHT.mute, fontSize: 10.5, fontFamily: FONT, formatter: (v) => trim0(unit(v)) } },
+    yAxis: { type: 'value', splitNumber: 4, axisLine: { show: false }, axisTick: { show: false }, splitLine: { lineStyle: { color: NIGHT.line } }, axisLabel: { color: NIGHT.mute, fontSize: 10.5, fontFamily: FONT, formatter: (v) => (v > 0 ? '+' : '') + trim0(fix(v, 1)) + '%' } },
+    series: [
+      ...regs.map((rg, i) => { const c = NIGHT_REGION[rg] || '#B7A78E'; return { name: rg, type: 'scatter', data: grown.filter((r) => r.region === rg).map(skyPt), itemStyle: { color: c, opacity: 0.88, shadowColor: c, shadowBlur: 16 }, emphasis: { scale: 1.35, itemStyle: { borderColor: '#fff', borderWidth: 2 } }, cursor: 'pointer',
+        markLine: i ? undefined : { silent: true, symbol: 'none', label: { show: false }, lineStyle: { color: 'rgba(251,239,214,.45)', type: [4, 4] }, data: [{ yAxis: 0 }] } }; }),
+      { name: 'top', type: 'effectScatter', z: 5, rippleEffect: { scale: 2.4, brushType: 'stroke' }, data: grown.slice(0, 3).map(skyPt), itemStyle: { color: '#FFF3D2', shadowColor: '#FFD88A', shadowBlur: 22 }, label: { show: true, position: 'top', formatter: (p) => p.data.name, color: NIGHT.txt, fontSize: 10.5, fontWeight: 700, fontFamily: FONT }, labelLayout: { hideOverlap: true } },
+    ],
+  };
+  const storeTable = <table><thead><tr><th>Chi nhánh</th><th className="r">ADS</th><th className="r">Doanh thu</th><th className="r">{word.delta}</th></tr></thead><tbody>{stores.map((r) => <tr key={r.id}><td>{r.name}</td><td className="r">{moneyD(r.ads)}</td><td className="r">{moneyD(r.rev)}</td><td className={cls('r', r.g != null && (r.g >= 0 ? 'up' : 'dn'))}>{signPct(r.g)}</td></tr>)}</tbody></table>;
+
+  /* Món bán: nhóm ở vòng trong, món ở vòng ngoài (toàn chuỗi) */
+  const sun = useMemo(() => {
+    const g = {};
+    for (const it of Object.values(cur.byItem || {})) if (it.revenue > 0) (g[it.group || 'Khác'] ||= []).push({ name: it.name, value: Math.round(it.revenue) });
+    const C = ['#5A3414', '#8A5520', '#B27B2E', '#D3A04F', '#7A4A1B', '#C08A3A', '#E3BC75', '#EFD5A2'];
+    return Object.entries(g).map(([name, ch]) => ({ name, value: ch.reduce((a, c) => a + c.value, 0), children: ch.sort((a, b) => b.value - a.value) })).sort((a, b) => b.value - a.value).slice(0, 8)
+      .map((x, i) => ({ ...x, itemStyle: { color: C[i] }, label: { color: i % 8 === 6 || i === 7 || i === 3 ? '#3B2110' : '#fff' }, children: x.children.slice(0, 7).map((c, j) => ({ ...c, itemStyle: { color: mixTo(C[i], [255, 246, 226], Math.min(0.7, 0.3 + j * 0.1)) }, label: { color: '#3B2110' } })) }));
+  }, [cur]);
+  const itemTotal = Object.values(cur.byItem || {}).reduce((a, x) => a + (x.revenue || 0), 0) || 1;
+  const sunOption = {
+    raw: '-', ...ANIM, tooltip: { ...TIP, confine: true, formatter: (p) => (p.name ? `<b>${p.name}</b><br/>${money(p.value)} đ · ${pct1(p.value / itemTotal * 100)}` : '') },
+    series: [{ type: 'sunburst', radius: ['17%', '96%'], center: ['50%', '51%'], sort: null, nodeClick: 'rootToNode', itemStyle: { borderColor: '#fff', borderWidth: 2, borderRadius: 5 }, emphasis: { focus: 'ancestor' },
+      label: { fontSize: 10, fontWeight: 600, fontFamily: FONT, minAngle: 15, overflow: 'truncate', width: 46 }, levels: [{}, { r0: '17%', r: '56%' }, { r0: '57%', r: '96%', label: { fontSize: 9.5, fontWeight: 500 } }], data: sun }],
+  };
+
+  /* Đường về đích: luỹ kế so target luỹ kế */
+  const race = useMemo(() => {
+    const ks = []; for (let k = tgtFrom; k <= tgtTo; k = dAdd(k, 1)) ks.push(k);
+    if (!targetTotal || ks.length > 100) return null;
+    const last = dayKeys[lastI]; let a = 0, f = 0;
+    const act = [], est = [], goal = ks.map((_, i) => Math.round(targetTotal * (i + 1) / ks.length));
+    for (const k of ks) { const v = by(k).revenue || 0; a += v; act.push(k <= last ? Math.round(a) : null); if (fc && fc.days) { f = k <= last ? a : f + (fc.days[k] || 0); est.push(k < last ? null : Math.round(f)); } }
+    return { ks, act, est, goal };
+  }, [slice, targetTotal, tgtFrom, tgtTo, fc, lastI]);
+  const gapV = race && lastI >= 0 ? race.act[race.ks.indexOf(dayKeys[lastI])] - race.goal[race.ks.indexOf(dayKeys[lastI])] : null;
+  const raceGap = gapV == null ? null : `${gapV >= 0 ? 'Đang vượt mốc' : 'Đang thiếu'} ${unit(Math.abs(gapV))} đ so với target chia đều`;
+  const raceOption = race && {
+    raw: 'x', ...ANIM, animationDuration: 1300, grid: { left: 0, right: 0, top: 34, bottom: 0 },
+    tooltip: { ...TIP, trigger: 'axis', confine: true, axisPointer: { type: 'line', lineStyle: { color: '#5A3414', type: [4, 4] } }, formatter: (ps) => { const i = ps[0].dataIndex, a = race.act[i], e = race.est[i]; return `<b>${dFull(race.ks[i])}</b><br/>${a != null ? `Đã có <b>${money(a)} đ</b><br/>` : e != null ? `Dự báo <b>${money(e)} đ</b><br/>` : ''}Mốc target ${money(race.goal[i])} đ${a != null ? `<br/>${a >= race.goal[i] ? 'Vượt mốc' : 'Còn thiếu'} <b>${unit(Math.abs(a - race.goal[i]))}</b>` : ''}`; } },
+    legend: { top: 0, left: 8, icon: 'circle', itemWidth: 8, itemHeight: 8, itemGap: 9, textStyle: { color: INK.mute, fontSize: 10.5, fontFamily: FONT } },
+    xAxis: { type: 'category', boundaryGap: false, data: race.ks.map(dShort), show: false }, yAxis: { type: 'value', show: false, max: (v) => v.max * 1.04 },
+    series: [
+      { name: 'Luỹ kế', type: 'line', smooth: 0.3, smoothMonotone: 'x', showSymbol: false, z: 3, data: race.act, itemStyle: { color: '#8A5520' }, lineStyle: { width: 0 }, areaStyle: { opacity: 1, color: waveFill('#8A5520') }, emphasis: { disabled: true } },
+      ...(race.est.length ? [{ name: 'Dự báo', type: 'line', smooth: 0.3, smoothMonotone: 'x', showSymbol: false, z: 2, data: race.est, itemStyle: { color: '#E0B25E' }, lineStyle: { width: 0 }, areaStyle: { opacity: 1, color: waveFill('#E6BE74') }, emphasis: { disabled: true } }] : []),
+      { name: 'Target', type: 'line', showSymbol: false, z: 5, data: race.goal, itemStyle: { color: '#2A1C10' }, lineStyle: { width: 1.6, color: '#2A1C10', type: [5, 4] }, emphasis: { disabled: true } },
+    ],
+  };
+
+  /* Tăng / giảm mạnh nhất */
+  const mv = useMemo(() => { const s = [...grown].sort((a, b) => b.g - a.g), k = Math.min(5, Math.floor(s.length / 2)); return s.length < 2 ? s : [...s.slice(0, k), ...s.slice(-k)]; }, [stores]);
+  const mvMax = Math.max(1, ...mv.map((r) => Math.abs(r.g)));
+  const moveOption = {
+    raw: '-', ...ANIM, grid: { left: 8, right: 8, top: 4, bottom: 6 }, tooltip: { ...TIP, confine: true, formatter: (p) => { const r = mv[p.dataIndex]; return `<b>${r.name}</b><br/>${word.delta} <b>${signPct(r.g)}</b><br/>Doanh thu ${money(r.rev)} đ`; } },
+    xAxis: { type: 'value', min: -mvMax * 1.35, max: mvMax * 1.35, show: false }, yAxis: { type: 'category', inverse: true, data: mv.map((r) => r.name), show: false },
+    series: [{ type: 'bar', barWidth: '62%', cursor: 'pointer', data: mv.map((r) => ({ value: r.g, itemStyle: { color: r.g >= 0 ? '#5F9E78' : '#C4574A', borderRadius: r.g >= 0 ? [0, 6, 6, 0] : [6, 0, 0, 6] }, label: { show: true, position: r.g >= 0 ? 'right' : 'left', formatter: signPct(r.g), color: r.g >= 0 ? '#3F7A56' : '#B0453A', fontSize: 10.5, fontWeight: 700, fontFamily: FONT } })) },
+      { type: 'bar', barWidth: '62%', barGap: '-100%', silent: true, itemStyle: { color: 'transparent' }, data: mv.map((r) => ({ value: r.g >= 0 ? -0.001 : 0.001, label: { show: true, position: r.g >= 0 ? 'left' : 'right', formatter: r.name, color: INK.txt, fontSize: 10.5, fontFamily: FONT, width: 118, overflow: 'truncate' } })) }],
+  };
+
+  /* ADS theo tỉnh so target */
+  const ct = (cityRows || []).slice(0, 8), hasCt = ct.some((r) => r.adsTarget);
+  const cityOption = {
+    raw: '-', ...ANIM, grid: { left: 76, right: 46, top: 4, bottom: 6 }, tooltip: { ...TIP, trigger: 'axis', confine: true, axisPointer: { type: 'none' }, formatter: (ps) => { const r = ct[ps[0].dataIndex]; return `<b>${r.name}</b><br/>ADS <b>${money(r.ads)} đ</b>${r.adsTarget ? `<br/>Target ${money(r.adsTarget)} đ · đạt <b>${pct1(r.ads / r.adsTarget * 100)}</b>` : ''}`; } },
+    xAxis: { type: 'value', show: false, max: Math.max(...ct.map((r) => Math.max(r.ads, r.adsTarget || 0)), 1) }, yAxis: { type: 'category', inverse: true, data: ct.map((r) => r.name), axisLine: { show: false }, axisTick: { show: false }, axisLabel: { color: INK.txt, fontSize: 11, fontFamily: FONT, width: 68, overflow: 'truncate' } },
+    series: [{ type: 'bar', barWidth: '56%', z: 1, silent: true, itemStyle: { color: '#F3E7D1', borderRadius: 8 }, data: ct.map((r) => (hasCt ? r.adsTarget || 0 : 0)) },
+      { type: 'bar', barWidth: '56%', barGap: '-100%', z: 2, cursor: 'pointer', data: ct.map((r, i) => ({ value: r.ads, itemStyle: { borderRadius: 8, color: barFill(SEQ[Math.min(SEQ.length - 1, i)], true) } })), label: { show: true, position: 'right', distance: 6, color: INK.txt, fontSize: 11, fontWeight: 700, fontFamily: FONT, formatter: (p) => trim0(unit(p.value)) } }],
+  };
+
+  const [sort, setSort] = useState('rev');
+  const shown = sort === 'rev' ? stores : [...stores].sort((a, b) => (sort === 'up' ? (b.g ?? -1e9) - (a.g ?? -1e9) : (a.g ?? 1e9) - (b.g ?? 1e9)));
+  const pickStore = (p) => { const r = p.data && p.data.r; if (r && r.id) toggle('store', r.id); };
+  const B = (c, r, p) => <div className={`b${c} r${r}`}><ChartCard bare {...p} /></div>;
+  return (
+    <>
+    <div className="board">
+      {B(6, 3, { cls: 'hero', title: heroTitle, option: heroOption, table: heroTable, lead: (
+        <div className="hero-n"><b>{unit(slice.revenue)}</b><div><Delta cur={slice.revenue} prev={prevSlice.revenue} label={word.delta} /></div>
+          <ul>{hero.map((l) => <li key={l.name}><i style={{ background: l.color }} />{l.name} <b>{pct1(l.sum / total * 100)}</b></li>)}</ul></div>) })}
+      <div className="b3 r3"><TargetBowl target={targetTotal} achieve={achieve} fc={fcPct} fcValue={fc && fc.total} label={tgtLabel} /></div>
+      <div className="b3 r3 tiles">
+        <WaveTile label="TC · hoá đơn" value={unit(slice.tc)} cur={slice.tc} prev={prevSlice.tc} delta={word.delta} data={dayKeys.map((k) => by(k).bills || 0)} color="#7A4A1B" />
+        <WaveTile label="AOV · TB/hoá đơn" value={unit(slice.aov)} cur={slice.aov} prev={prevSlice.aov} delta={word.delta} data={dayKeys.map((k) => by(k).aov || 0)} color="#DDAE58" />
+        <WaveTile label="ADS · TB/chi nhánh/ngày" value={unit(slice.ads)} cur={slice.ads} prev={prevSlice.ads} delta={word.delta} data={rev} color="#B27B2E" />
+      </div>
+      {B(3, 2, { title: week ? 'Nhiệt doanh thu tỉnh × ngày' : 'Lịch nhiệt doanh thu', sub: week ? '100 = mức trung bình của tỉnh đó' : 'Càng đậm càng bán chạy', option: heat })}
+      {B(3, 2, { title: 'Nguồn đơn', option: roseOption, table: roseTable })}
+      {B(3, 2, { title: hasTg ? 'Miền · đạt target' : 'Miền · tỉ trọng', option: ringOption, side: ringList, onClick: (p) => { const r = regions[p.dataIndex]; if (r) toggle('region', r.name); } })}
+      {B(3, 2, { title: 'Nhịp theo thứ', sub: 'Doanh thu TB mỗi ngày', option: dialOption })}
+      {B(4, 3, { title: 'Dòng tiền: miền → nguồn đơn', option: flowOption, empty: flowSrc.length ? null : 'Kỳ này chưa có tách nguồn đơn.' })}
+      {B(5, 3, { cls: 'night', title: 'Bầu trời chi nhánh', sub: `Ngang: ADS · dọc: tăng trưởng ${word.delta} · to: nhiều hoá đơn`, option: skyOption, table: storeTable, onClick: pickStore, empty: grown.length ? null : 'Chưa có kỳ trước để so tăng trưởng.' })}
+      {B(3, 3, { title: 'Món bán', sub: geoNote(picked), option: sunOption, empty: sun.length ? null : 'Kỳ này chưa có số món.' })}
+      {B(3, 2, { cls: 'flush', title: 'Đường về đích', sub: raceGap, option: raceOption, empty: raceOption ? null : 'Chưa nạp target cho kỳ này.' })}
+      {B(3, 2, { title: 'Tăng / giảm mạnh nhất', sub: word.delta, option: moveOption, onClick: (p) => mv[p.dataIndex] && toggle('store', mv[p.dataIndex].id), empty: mv.length ? null : 'Chưa có kỳ trước để so.' })}
+      {B(3, 2, { title: 'ADS theo tỉnh/TP', sub: hasCt ? 'Nền nhạt là target' : null, option: cityOption, onClick: (p) => ct[p.dataIndex] && toggle('city', ct[p.dataIndex].name) })}
+      {B(3, 2, { title: 'AOV theo ngày', option: aov.option, table: aov.table })}
+    </div>
+      <div className="bt minis">
+        <div className="minis-h"><h3>Sóng từng chi nhánh</h3><p>{stores.length} chi nhánh · doanh thu mỗi ngày trong kỳ · bấm để lọc cả trang</p>
+          <div className="seg">{[['rev', 'Doanh thu'], ['up', 'Tăng mạnh'], ['down', 'Giảm mạnh']].map(([k, l]) => <button key={k} type="button" className={cls('seg-b', sort === k && 'on')} onClick={() => setSort(k)}>{l}</button>)}</div></div>
+        <div className="minis-g">{shown.map((r) => { const rk = stores.indexOf(r) / Math.max(1, stores.length - 1); return (
+          <button key={r.id} type="button" className="mini" onClick={() => toggle('store', r.id)} title={`${r.name} · ${moneyD(r.rev)}`}>
+            <span>{r.name}</span><b>{unit(r.rev)}</b><em className={r.g == null ? '' : r.g >= 0 ? 'up' : 'dn'}>{signPct(r.g)}</em>
+            <Spark values={r.days} color={SEQ[Math.min(SEQ.length - 1, Math.floor(rk * SEQ.length))]} />
+          </button>); })}</div>
+      </div>
+    </>
+  );
+}
+const SEQ = ['#4A290F', '#653C16', '#80501C', '#9A6424', '#B27B2E', '#C8923F', '#D9A957', '#E6C07B'];
+const geoNote = (on) => (on ? 'Toàn chuỗi (món không tách theo bộ lọc)' : 'Trong: nhóm · ngoài: món · bấm để đào sâu');
+
 function OverviewPage({ data }) {
   const { cur, prev, range, storesMeta, targets } = data;
   const [filter, setFilter] = useState({});
@@ -4508,15 +4898,29 @@ function OverviewPage({ data }) {
       {/* ============ 1. TỔNG QUAN ============ */}
       <Section n="1" title="Tổng quan kỳ" sub={`${rangeLabel(range)} · ${rangeDays} ngày`} />
 
-      <div className="kpi-row">
-        <Kpi hero label="Revenue" value={unit(slice.revenue)} cur={slice.revenue} prev={prevSlice.revenue}
-          spark={dayRevenue} sparkLayers={layers} />
-        <Kpi label="TC · hoá đơn" value={unit(slice.tc)} cur={slice.tc} prev={prevSlice.tc}
-          spark={dayKeys.map((k) => (slice.byDate[k] ? slice.byDate[k].bills : 0))} sparkColor={SERIES[0]} />
-        <Kpi label="AOV · TB/hoá đơn" value={unit(slice.aov)} cur={slice.aov} prev={prevSlice.aov}
-          spark={dayKeys.map((k) => { const d = slice.byDate[k]; return d && d.bills ? d.revenue / d.bills : 0; })} sparkColor={SERIES[2]} />
-        <TargetTile target={targetTotal} achieve={achievePct} fc={fcPct} fcValue={fc && fc.total} label={tgtLabel} />
-      </div>
+      <Board cur={cur} prev={prev} slice={slice} prevSlice={prevSlice} meta={meta} dayKeys={dayKeys} tgt={targetInSlice} targetTotal={targetTotal} achieve={achievePct}
+        fcPct={fcPct} fc={fc} tgtFrom={tgtFrom} tgtTo={tgtTo} tgtLabel={tgtLabel} dayTarget={dayTarget} word={{ prevCap: 'Kỳ trước', delta: 'vs kỳ trước' }}
+        cityRows={dims[1].rows} toggle={toggle} picked={geoFilter} heroTitle="Doanh thu theo ngày" heroTable={(
+          <table>
+                <thead><tr><th>Ngày</th><th>Thứ</th><th className="r">Doanh thu</th><th className="r">Hoá đơn</th></tr></thead>
+                <tbody>{dayKeys.map((k) => (
+                  <tr key={k}><td>{dFull(k)}</td><td>{wdOf(k)}</td>
+                    <td className="r">{money2(slice.byDate[k] ? slice.byDate[k].revenue : 0)}</td>
+                    <td className="r">{money(slice.byDate[k] ? slice.byDate[k].bills : 0)}</td></tr>
+                ))}</tbody>
+              </table>
+        )} aov={{ option: aovDayChart, table: (
+          <table>
+                <thead><tr><th>Ngày</th><th className="r">AOV</th><th className="r">AOV-ET</th><th className="r">AOV-D</th><th className="r">TC</th></tr></thead>
+                <tbody>{dayKeys.map((k) => { const d = slice.byDate[k] || {};
+                  return <tr key={k}><td>{dFull(k)}</td>
+                    <td className="r">{d.aov ? money2(d.aov) : '—'}</td>
+                    <td className="r">{d.aovET == null ? '—' : money2(d.aovET)}</td>
+                    <td className="r">{d.aovD == null ? '—' : money2(d.aovD)}</td>
+                    <td className="r">{money(d.bills || 0)}</td></tr>;
+                })}</tbody>
+              </table>
+        ) }} />
 
       <div className="insight-row">
         <Insight icon={<Ic.arrowU size={15} />} label="Ngày cao điểm"
@@ -4529,46 +4933,6 @@ function OverviewPage({ data }) {
             : (top5Share != null ? pct1(top5Share) + ' doanh thu' : '—')} />
         <Insight icon={<Ic.store size={15} />} label="Chi nhánh có doanh thu"
           value={`${activeStores}/${totalStoresMeta || activeStores}`} />
-      </div>
-
-      <div className="dash">
-        <div className="c7">
-          <ChartCard
-            title="Doanh thu theo ngày"
-            sub={`${dFull(range.from)} – ${dFull(range.to)}${dayTarget ? ' · đường gạch là target/ngày' : ''}`}
-            height={320}
-            option={dailyOption}
-            table={(
-              <table>
-                <thead><tr><th>Ngày</th><th>Thứ</th><th className="r">Doanh thu</th><th className="r">Hoá đơn</th></tr></thead>
-                <tbody>{dayKeys.map((k) => (
-                  <tr key={k}><td>{dFull(k)}</td><td>{wdOf(k)}</td>
-                    <td className="r">{money2(slice.byDate[k] ? slice.byDate[k].revenue : 0)}</td>
-                    <td className="r">{money(slice.byDate[k] ? slice.byDate[k].bills : 0)}</td></tr>
-                ))}</tbody>
-              </table>
-            )}
-          />
-        </div>
-
-        <div className="c5">
-          <ChartCard
-            title="AOV theo ngày" sub="AOV chung / tại chỗ + mang về (ET) / giao hàng (D) từng ngày trong kỳ" height={320}
-            option={aovDayChart}
-            table={(
-              <table>
-                <thead><tr><th>Ngày</th><th className="r">AOV</th><th className="r">AOV-ET</th><th className="r">AOV-D</th><th className="r">TC</th></tr></thead>
-                <tbody>{dayKeys.map((k) => { const d = slice.byDate[k] || {};
-                  return <tr key={k}><td>{dFull(k)}</td>
-                    <td className="r">{d.aov ? money2(d.aov) : '—'}</td>
-                    <td className="r">{d.aovET == null ? '—' : money2(d.aovET)}</td>
-                    <td className="r">{d.aovD == null ? '—' : money2(d.aovD)}</td>
-                    <td className="r">{money(d.bills || 0)}</td></tr>;
-                })}</tbody>
-              </table>
-            )}
-          />
-        </div>
       </div>
 
       <div className="dash">
@@ -4903,14 +5267,28 @@ function WeeklyPage({ data }) {
       <Section n="1" title="Tổng quan tuần"
         sub={`${dFull(range.from)} – ${dFull(range.to)} · so với ${dFull(prevDayKeys[0])} – ${dFull(prevDayKeys[weekDays - 1])}`} />
 
-      <div className="kpi-row">
-        <Kpi hero label="Revenue tuần" value={unit(slice.revenue)} cur={slice.revenue} prev={prevSlice.revenue}
-          spark={curByDay} sparkLayers={layerRows(dayKeys, slice.byDate)} {...wk} />
-        <Kpi label="TC · hoá đơn" value={unit(slice.tc)} cur={slice.tc} prev={prevSlice.tc} spark={billsByDay} sparkColor={SERIES[0]} {...wk} />
-        <Kpi tint="blue" label="AOV · TB/hoá đơn" value={unit(slice.aov)} cur={slice.aov} prev={prevSlice.aov}
-          spark={dayKeys.map((k, i) => (billsByDay[i] ? curByDay[i] / billsByDay[i] : 0))} sparkColor={SERIES[2]} {...wk} />
-        <TargetTile target={targetTotal} achieve={achievePct} fc={fcPct} label="Mục tiêu tuần" />
-      </div>
+      <Board cur={cur} prev={prev} slice={slice} prevSlice={prevSlice} meta={meta} dayKeys={dayKeys} prevDayKeys={prevDayKeys} tgt={targetInSlice} targetTotal={targetTotal} achieve={achievePct}
+        fcPct={fcPct} tgtFrom={range.from} tgtTo={range.to} tgtLabel="Mục tiêu tuần" dayTarget={dayTarget} word={{ prevCap: 'Tuần trước', delta: 'vs tuần trước' }}
+        cityRows={dims[1].rows} toggle={toggle} picked={geoFilter} heroTitle="Doanh thu theo thứ" heroTable={(
+          <table>
+                <thead><tr><th>Thứ</th><th>Ngày</th><th className="r">Tuần này</th><th className="r">Tuần trước</th><th className="r">Chênh lệch</th></tr></thead>
+                <tbody>{dayKeys.map((k, i) => (
+                  <tr key={k}><td>{wdOf(k)}</td><td>{dFull(k)}</td>
+                    <td className="r">{money2(curByDay[i])}</td><td className="r">{money2(prevByDay[i])}</td>
+                    {delta(prevByDay[i] ? pctDiff(curByDay[i], prevByDay[i]) : null)}</tr>
+                ))}</tbody>
+              </table>
+        )} aov={{ option: aovDayChart, table: (
+          <table>
+                <thead><tr><th>Thứ</th><th>Ngày</th><th className="r">AOV</th><th className="r">AOV-ET</th><th className="r">AOV-D</th></tr></thead>
+                <tbody>{dayKeys.map((k) => { const d = slice.byDate[k] || {};
+                  return <tr key={k}><td>{wdOf(k)}</td><td>{dFull(k)}</td>
+                    <td className="r">{d.aov ? money2(d.aov) : '—'}</td>
+                    <td className="r">{d.aovET == null ? '—' : money2(d.aovET)}</td>
+                    <td className="r">{d.aovD == null ? '—' : money2(d.aovD)}</td></tr>;
+                })}</tbody>
+              </table>
+        ) }} />
 
       <div className="insight-row">
         <Insight icon={<Ic.arrowU size={15} />} label="Ngày cao điểm"
@@ -4920,42 +5298,6 @@ function WeeklyPage({ data }) {
         <Insight icon={<Ic.store size={15} />} label="Chi nhánh có doanh thu"
           value={`${slice.nStores}${prevSlice.nStores ? ` · tuần trước ${prevSlice.nStores}` : ''}`} />
         <Insight icon={<Ic.cal size={15} />} label="Ngày có doanh thu" value={`${slice.nDays}/${weekDays}`} />
-      </div>
-
-      <div className="dash">
-        <div className="c7">
-          <ChartCard
-            title="Doanh thu theo thứ" sub="Tuần này so với tuần trước · đường gạch là target/ngày" height={320}
-            option={wdOption}
-            table={(
-              <table>
-                <thead><tr><th>Thứ</th><th>Ngày</th><th className="r">Tuần này</th><th className="r">Tuần trước</th><th className="r">Chênh lệch</th></tr></thead>
-                <tbody>{dayKeys.map((k, i) => (
-                  <tr key={k}><td>{wdOf(k)}</td><td>{dFull(k)}</td>
-                    <td className="r">{money2(curByDay[i])}</td><td className="r">{money2(prevByDay[i])}</td>
-                    {delta(prevByDay[i] ? pctDiff(curByDay[i], prevByDay[i]) : null)}</tr>
-                ))}</tbody>
-              </table>
-            )}
-          />
-        </div>
-        <div className="c5">
-          <ChartCard
-            title="AOV theo ngày" sub="AOV chung / tại chỗ + mang về (ET) / giao hàng (D) từng ngày trong tuần" height={320}
-            option={aovDayChart}
-            table={(
-              <table>
-                <thead><tr><th>Thứ</th><th>Ngày</th><th className="r">AOV</th><th className="r">AOV-ET</th><th className="r">AOV-D</th></tr></thead>
-                <tbody>{dayKeys.map((k) => { const d = slice.byDate[k] || {};
-                  return <tr key={k}><td>{wdOf(k)}</td><td>{dFull(k)}</td>
-                    <td className="r">{d.aov ? money2(d.aov) : '—'}</td>
-                    <td className="r">{d.aovET == null ? '—' : money2(d.aovET)}</td>
-                    <td className="r">{d.aovD == null ? '—' : money2(d.aovD)}</td></tr>;
-                })}</tbody>
-              </table>
-            )}
-          />
-        </div>
       </div>
 
       <div className="dash">
