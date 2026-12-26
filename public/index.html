@@ -1060,6 +1060,101 @@ table.tb.tb-compact tr.row-off td.nm{text-decoration:line-through}
 .dvx .dv-z .dv-sr .rg{max-height:none;width:340px;max-width:100%}.dv-z .dv-sr .rg svg{width:100%;height:auto}
 @media(max-width:760px){.dv-z .dv-b .lg,.dv-b.sm .lg{font-size:11.5px;gap:3px 12px;flex-wrap:wrap;max-width:none;right:14px !important;left:14px !important}.dv-b .lg span{white-space:nowrap}.dvx .dv-z .zz > .dv-kv li{padding:8px 0}.dn .dvl .kv2 b{margin-right:3px}}
 .dv-st.t .d{color:rgba(255,255,255,.72)}
+/* ================= BỐ CỤC SÂN KHẤU + MẢNG MÀU ================= */
+.sec:has(+ .dvx){height:0;margin:0;overflow:hidden;opacity:0}
+.dvx.dn,.dvx.dn.wk{grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;grid-template-rows:640px 104px;grid-auto-rows:127px;margin-bottom:26px;grid-template-areas:
+ "rev rev rev rev rev rev rev rev rev rev rev rev"
+ "src src src src src src src src src src src src"
+ "fc fc fc fc tg tg tg tg tg ins ins ins"
+ "fc fc fc fc tg tg tg tg tg ins ins ins"
+ "dow dow dow heat heat heat heat heat heat ins ins ins"
+ "dow dow dow heat heat heat heat heat heat cal cal cal"
+ "ads ads ads quad quad quad quad quad quad cal cal cal"
+ "ads ads ads quad quad quad quad quad quad top top top"
+ "ads ads ads quad quad quad quad quad quad top top top"
+ "grp grp grp grp bri bri bri bri bri top top top"
+ "grp grp grp grp bri bri bri bri bri pay pay pay"
+ "item item item item etd etd etd etd etd pay pay pay"
+ "item item item item etd etd etd etd etd fly fly fly"
+ "aov aov aov aov aov aov aov aov aov fly fly fly"
+ "aov aov aov aov aov aov aov aov aov fly fly fly"
+ "tb tb tb tb tb tb tb tb tb tb tb tb" "tb tb tb tb tb tb tb tb tb tb tb tb" "tb tb tb tb tb tb tb tb tb tb tb tb"}
+.dn .dv-p:not(#zz){border:0;border-radius:28px;background:#fff;box-shadow:none}
+.dn .dv-p:not(.strip):not(.hero):hover{box-shadow:0 26px 44px -30px rgba(var(--zsh),.55)}
+.dn .dv-p:not(.hero) > header{height:42px;padding:12px 12px 0 22px}.dn .dv-p > header h3{font-size:14px;font-weight:600}
+.dn .dvl{height:46px;padding:0 22px;gap:10px;line-height:1.2;align-items:baseline}.dn .dvl p{font-size:13px;line-height:1.2}.dn .dvl p b{font-size:38px;font-weight:300;letter-spacing:-.065em;line-height:46px}.dn .dvl .d,.dn .dvl .d small{font-size:12.5px}
+.dn .dvl:not(:has(p)){height:28px;align-items:center}
+.dv-om{top:42px;right:14px;border-radius:16px}
+/* sân khấu */
+.dn .hero:not(#zz){display:flex;flex-direction:column;background:linear-gradient(180deg,#F6EBD5,#F9F2E3 62%);overflow:hidden;border-radius:36px}
+.hero .orb{position:absolute;right:-150px;top:-230px;width:640px;height:640px;border-radius:50%;box-shadow:inset 0 0 0 74px rgba(214,170,96,.17),0 0 0 46px rgba(214,170,96,.08);pointer-events:none;animation:mvFd 1.2s backwards}
+.hh{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:38px;padding:30px 34px 0 38px;align-items:start}
+.hh .n small{display:block;font-size:12.5px;font-weight:500;color:var(--z-ink2)}
+.hh .n > b{display:block;margin:2px 0 0 -7px;font-size:176px;font-weight:300;line-height:.94;letter-spacing:-.085em;color:var(--v-2);white-space:nowrap}.hh .n > b i{display:inline-block;font-style:normal;animation:mvCh .8s calc(var(--i)*60ms) var(--ez) backwards}.hh .n > b u{text-decoration:none;font-size:.36em;letter-spacing:-.03em;margin-left:.2em;color:var(--v-d)}
+.hh .n p{margin:14px 0 0;font-size:15px;color:var(--z-ink2)}.hh .n p b{font-weight:600;color:var(--z-ink)}.hh .n p .d{font-weight:700}
+.hh ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:0;width:236px}.hh li{position:relative;display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:0 9px;padding:7px 0 9px;border-bottom:1px solid rgba(98,60,21,.16)}.hh li:last-child{border:0}.hh li small{grid-column:1/-1;font-size:12px;color:var(--z-ink2)}.hh li b{font-size:32px;font-weight:300;letter-spacing:-.06em;line-height:1.08}.hh li .d{font-size:12.5px}.hh li svg{position:absolute;right:0;bottom:12px;width:74px;height:26px}
+.rg0{position:relative;width:226px;height:226px}.rg0 svg{width:100%;height:100%;display:block}.rg0 circle{fill:none;stroke-width:21;transform:rotate(-90deg);transform-origin:50% 50%}.rg0 .t{stroke:rgba(255,255,255,.75)}.rg0 .f{stroke:var(--v-0b);animation:dvRg 1.4s .2s var(--ez) backwards}.rg0 .a{stroke:var(--v-d);animation:dvRg 1.2s var(--ez) backwards}.rg0 .p{stroke:var(--z-ink);stroke-width:2.4;stroke-linecap:round}@keyframes dvRg{from{stroke-dasharray:0 1}}
+.rg0 p{position:absolute;inset:0;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center}.rg0 p b{font-size:50px;font-weight:300;letter-spacing:-.07em;line-height:1}.rg0 p small{font-size:12.5px;color:var(--z-ink2);margin-top:5px}
+.dn .hero > header{position:relative;z-index:2;height:44px;margin-top:4px;padding:6px 26px 0 34px;gap:12px}.hero > header > small{font-size:12.5px;color:var(--z-ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero .sg.s{background:rgba(255,255,255,.72);border-radius:18px;padding:3px;flex:none}.hero .sg.s button{height:29px;padding:0 14px;border-radius:15px;font-size:12.5px}
+.dn .hero .dv-zm button{background:rgba(255,255,255,.8);height:30px;min-width:30px;border-radius:15px}.dn .hero .dv-zm button:hover:not(:disabled){background:var(--v-d)}.dn .hero .dzb{width:30px;height:30px;border-radius:15px;background:rgba(255,255,255,.8);color:var(--v-d)}.dn .hero .dzb svg{width:15px;height:15px}
+.hero .bd{margin-top:-14px}.dn .hero .dv-b text{font-size:14px}.dn .hero .dv-b .ax{font-size:12.5px}.dn .hero .dv-b .cap{font-size:15px;font-weight:600}
+/* dải nguồn đơn */
+.dn .strip:not(#zz){display:flex;flex-direction:row;gap:8px;background:none;overflow:visible;border-radius:0}
+.strip button{position:relative;flex:1 1 0;min-width:96px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:space-between;text-align:left;border:0;border-radius:24px;padding:13px 17px 13px;cursor:pointer;background:var(--v-d2);color:#fff;transition:transform .35s var(--ez),flex-grow .5s var(--ez);animation:dvP .5s calc(var(--i)*60ms) var(--ez) backwards}.strip button:hover{transform:translateY(-4px)}
+.strip b{grid-column:1/-1;font-size:36px;font-weight:300;letter-spacing:-.06em;line-height:1}.strip b small{font-size:.5em;margin-left:2px}.strip span,.strip em{font-size:12.5px;font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.strip em{opacity:.78;padding-left:6px}
+.strip .s1{background:var(--v-d)}.strip .s2{background:var(--v-2)}.strip .s3{background:var(--v-1b)}.strip .s4{background:var(--v-1);color:var(--v-d2)}.strip .s5{background:var(--v-0b);color:var(--v-d2)}.strip .s6{background:var(--v-0);color:var(--v-d2)}
+/* mảng nâu đậm: đảo thang màu, chỗ mạnh nhất là vàng sáng */
+.dn .dv-p:is(.p-fc,.p-quad,.p-aov):not(#zz){background:radial-gradient(120% 130% at 85% 0,#6E4417,#3B2008 62%,#2C1705);color:#fff;
+ --z-ink:#FFF6E6;--z-ink2:rgba(255,246,230,.82);--z-mut:rgba(255,246,230,.6);--z-cell:rgba(255,246,230,.12);--v-0:rgba(255,236,200,.16);--v-0b:#9A6A2C;--v-1:#B98439;--v-1b:#D9A957;--v-2:#E6C07B;--v-2b:#DDB067;--v-d:#F3DDB0;--v-d2:#E9C98B}
+.dn .dv-p:is(.p-fc,.p-quad,.p-aov) .d.dn,.p-ins .lo{color:#FFB9A6}.dn .dv-p:is(.p-fc,.p-quad,.p-aov) .d.up{color:#B9E5B4}.dn .dv-p:is(.p-fc,.p-quad,.p-aov) :is(.lo b,.lo){color:#FFB9A6}
+.dn .dv-p:is(.p-fc,.p-quad,.p-aov,.p-ins) :is(.ob,.dzb){color:rgba(255,246,230,.75)}.dn .dv-p:is(.p-fc,.p-quad,.p-aov,.p-ins) :is(.ob,.dzb):hover{background:rgba(255,246,230,.16);color:#fff}
+.dn .p-quad .dv-qd circle{stroke:rgba(44,23,5,.7);fill-opacity:.9}.dn .p-quad .dv-qd line{stroke:rgba(255,246,230,.26)}.dn .p-aov .ar{fill:rgba(255,226,170,.13);opacity:1}.dn .p-aov .dv-ln circle{fill:#3B2008}
+.dn .p-aov .s1 .l,.dn .p-aov .s1 circle{stroke:#C08B41}
+.dv-om{color:#2A1C10;--z-ink:#2A1C10;--z-ink2:#5E4C39;--z-cell:#F7F1E7;--v-d:#623C15}
+/* mảng kem, mảng caramel */
+.dn .dv-p:is(.p-tg,.p-cal,.p-bri):not(#zz){background:#F5E9D2}.dn .p-tg .dv-cap{background:#fff}.dn .p-cal .dv-ca i:is(.q1,.q0){background:#fff}
+.dn .p-ins:not(#zz){background:linear-gradient(165deg,#BF883B,#93601F);color:#fff;--z-ink:#fff;--z-ink2:rgba(255,255,255,.86);--z-mut:rgba(255,255,255,.76);--z-cell:rgba(255,255,255,.14);--v-1b:#F1DFBB;--v-d:#fff}
+.dn .p-ins .dvl{height:64px}.dn .p-ins .dvl p b{font-size:58px;line-height:62px}.dn .p-ins .dv-an{padding:4px 12px 14px}.dn .p-ins .dv-an button{padding-top:8px;padding-bottom:8px}.dn .p-ins .dv-an button::before{top:16px}.dn .p-ins .dv-an .bad button::before{top:12px;height:28px}
+/* nhóm món: khối màu tràn hết mảng */
+.dn .dv-p.p-grp:not(#zz){background:var(--v-0)}.dn .p-grp > header{position:absolute;z-index:3;left:0;right:0;pointer-events:none}.dn .p-grp > header > *{pointer-events:auto}.dn .p-grp > header h3{color:#fff}.dn .p-grp > header :is(.ob,.dzb){background:rgba(255,255,255,.86);color:var(--v-d2)}.dn .p-grp .dvl{display:none}.dn .dv-p.p-grp .dv-tr{margin:0}.dn .dv-p.p-grp .dv-tr > div{padding:0}.dn .dv-p.p-grp .dv-tr span{border-radius:0;padding:12px 18px}.dn .dv-p.p-grp .dv-tr b{font-size:34px;font-weight:300;letter-spacing:-.06em}.dn .dv-p.p-grp .dv-tr small{font-size:12.5px}.dn .p-grp:has(.dv-rk) > header{position:static}.dn .p-grp:has(.dv-rk) > header h3{color:var(--z-ink)}
+/* hình trong mảng: thoáng hơn */
+.dn .dv-p :is(.dv-rk,.dv-fl){padding:4px 22px 18px}.dn .dv-p .dv-ca{padding:2px 20px 18px;gap:4px}.dn .dv-p .dv-ca i{border-radius:9px}.dn .dv-p .dv-wa{padding:4px 22px 20px}.dn .dv-p .dv-wa .gr{width:min(46%,156px)}.dn .dv-p .dv-cl.mix{padding:4px 22px 12px;gap:5px}.dn .dv-p .dv-wf{padding:20px 22px 12px;gap:9px}.dn .dv-p .dv-wf i{border-radius:9px}.dn .dv-p .dv-ht.wide{padding:4px 22px 14px;gap:3.5px}.dn .dv-p .dv-ht.wide i{border-radius:6px}.dn .dv-p .dv-tg{padding:6px 26px 20px;gap:20px}.dv-tg > span{max-width:104px}.dn .dv-p .dv-tg .dv-cap b{font-size:19px}.dn .dv-p .dv-fc{padding:0 26px 20px}.dn .dv-p .dv-tb{padding:0 14px 14px}
+.dn .dv-p .dv-rk li{font-size:13px}.dn .dv-p.p-top .dv-rk li{grid-template-columns:minmax(0,112px) minmax(0,1fr) auto}.dn .p-aov .kv2{font-size:13px}
+.dn .p-bri .dvl p b,.dn .p-ads .dvl p b,.dn .p-aov .dvl p b,.dn .p-quad .dvl p b{font-size:46px}
+/* phần dưới trang: cùng nhịp mảng màu, tiêu đề lớn */
+.sec{margin:34px 0 14px;gap:16px;align-items:flex-end}.sec-n{background:none;width:auto;height:auto;flex:none;font:300 58px/.82 var(--dvf);letter-spacing:-.08em;color:var(--v-1b)}.sec-t h2{font-size:23px;font-weight:600;letter-spacing:-.035em}.sec-t p{font-size:13px;margin-top:3px}.sec-l{display:none}
+.kpi-row{gap:14px}.kpi{border-radius:26px;padding:16px 20px;border:0 !important;box-shadow:none !important}.kpi .lb{font-size:12.5px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--z-ink2)}.kpi .vl{font-size:36px;font-weight:300;letter-spacing:-.06em;line-height:1.12}.kpi .sub{font-size:12.5px}.kpi .spark{margin:auto -20px -16px}
+.kpi-row .kpi:nth-child(4n+1):not(.hero){background:linear-gradient(150deg,var(--v-d),var(--v-d2));color:#fff}.kpi-row .kpi:nth-child(4n+1):not(.hero) :is(.lb,.sub,.mute,.delta,small){color:rgba(255,246,230,.78)}.kpi-row .kpi:nth-child(4n+1):not(.hero) .dn{color:#FFB9A6}.kpi-row .kpi:nth-child(4n+1):not(.hero) .up{color:#B9E5B4}
+.kpi-row .kpi:nth-child(4n+2):not(.hero){background:#EBD3A3}.kpi-row .kpi:nth-child(4n+3):not(.hero){background:#F5E9D2}.kpi-row .kpi:nth-child(4n+4):not(.hero){background:#fff}
+.card.zc{border:0;border-radius:26px;box-shadow:none}.insight{border:0;border-radius:22px;box-shadow:none}.dash{gap:14px}.dash + .dash{margin-top:14px}.insight-row{gap:14px;margin-bottom:14px}.kpi-row{margin-bottom:14px}
+.dv-b .ft{fill:var(--v-d2)}
+.hh li svg .a{fill:rgba(156,101,33,.2);stroke:none}.hh li svg .l,.hh li svg path:not(.a){fill:none;stroke:var(--v-2);stroke-width:1.8;vector-effect:non-scaling-stroke}
+.hh ul{width:256px}.hero .bd{margin-top:2px}
+.dn .dvl p b{margin-right:5px}.dn .p-ads .dvl p b{font-size:38px}
+.strip .nr em{display:none}.strip .nr span{grid-column:1/-1}
+.dv-tr .t6 span{background:#F8EFDD;color:var(--v-d2)}
+.dn .dv-p:is(.p-quad,.p-aov) text{stroke:none}.dn .dv-p:is(.p-quad,.p-aov) .bd{margin:0 14px 12px}
+@media(min-width:761px){
+.dn .p-fc .dv-fc{flex-direction:row;align-items:flex-end;gap:8px;padding:0 24px 22px 18px}.dn .p-fc .dv-arc{flex:1;min-width:0;height:100%}.dn .p-fc .dv-fc .dv-kv{flex:none;width:92px;display:flex;flex-direction:column;gap:9px}.dn .p-fc .dv-kv li{text-align:right}.dn .p-fc .dv-kv b{font-size:16px}
+.dn .p-tg .bd{position:absolute;left:36%;right:6px;top:44px;bottom:0}.dn .p-tg .bd:has(.dv-rk){left:33%}.dn .p-tg .dvl{flex-direction:column;height:auto;align-items:flex-start;gap:4px;padding-top:26px}.dn .p-tg .dvl p b{display:block;font-size:58px;line-height:1}.dn .p-tg .dvl p{font-size:14px}.dn .p-tg .dvl .d{font-size:14px}.dn .p-tg .dvl .d small{font-size:14px}.dn .dv-p.p-tg .dv-tg{padding:0 20px 18px;gap:16px}.dn .dv-p.p-tg .dv-tg .dv-cap b{font-size:21px}
+.dvx .p-tg .dv-tg > span{max-width:112px}}
+@media(max-width:1180px) and (min-width:761px){.hh{grid-template-columns:minmax(0,1fr) auto;gap:20px}.hh ul{grid-column:1/-1;grid-row:2;width:auto;grid-template-columns:repeat(3,1fr);gap:18px}.hh li{border:0}.hh .n > b{font-size:128px}.rg0{width:180px;height:180px}
+  .dvx.dn,.dvx.dn.wk{grid-template-rows:700px 104px;grid-template-areas:"rev rev rev rev rev rev rev rev rev rev rev rev" "src src src src src src src src src src src src" "fc fc fc fc fc fc tg tg tg tg tg tg" "fc fc fc fc fc fc tg tg tg tg tg tg" "ins ins ins ins ins ins dow dow dow dow dow dow" "ins ins ins ins ins ins dow dow dow dow dow dow" "heat heat heat heat heat heat heat heat heat heat heat heat" "heat heat heat heat heat heat heat heat heat heat heat heat" "cal cal cal cal cal cal ads ads ads ads ads ads" "cal cal cal cal cal cal ads ads ads ads ads ads" "quad quad quad quad quad quad quad quad quad quad quad quad" "quad quad quad quad quad quad quad quad quad quad quad quad" "quad quad quad quad quad quad quad quad quad quad quad quad" "grp grp grp grp grp grp top top top top top top" "grp grp grp grp grp grp top top top top top top" "bri bri bri bri bri bri bri bri bri bri bri bri" "bri bri bri bri bri bri bri bri bri bri bri bri" "item item item item item item pay pay pay pay pay pay" "item item item item item item pay pay pay pay pay pay" "etd etd etd etd etd etd fly fly fly fly fly fly" "etd etd etd etd etd etd fly fly fly fly fly fly" "aov aov aov aov aov aov aov aov aov aov aov aov" "aov aov aov aov aov aov aov aov aov aov aov aov" "tb tb tb tb tb tb tb tb tb tb tb tb" "tb tb tb tb tb tb tb tb tb tb tb tb" "tb tb tb tb tb tb tb tb tb tb tb tb"}}
+@media(max-width:760px){.dvx.dn,.dvx.dn.wk{display:flex;gap:11px}.dn .hero:not(#zz){height:auto !important;border-radius:28px}.hero .orb{right:-190px;top:-210px;width:460px;height:460px}
+  .hh{grid-template-columns:minmax(0,1fr) 116px;gap:14px 8px;padding:20px 18px 0}.hh .n{grid-column:1/-1}.hh .n > b{font-size:104px;margin-left:-4px}.hh .n p{font-size:13.5px;margin-top:10px;line-height:1.45}.hh ul{width:auto;margin:0;grid-template-columns:1fr}.hh li{padding:5px 0 6px}.hh li b{font-size:25px}.hh li svg{width:52px;height:20px;bottom:9px}.rg0{width:116px;height:116px;align-self:center}.rg0 p b{font-size:27px}.rg0 p small{font-size:10px;margin-top:1px}.rg0 circle{stroke-width:20}
+  .dn .hero > header{height:auto;flex-wrap:wrap;padding:12px 14px 0 16px;gap:8px}.hero > header > small{display:none}.hero .sg.s{overflow-x:auto;max-width:100%;scrollbar-width:none}.hero .bd{margin-top:0;height:290px;flex:none}
+  .dn .strip:not(#zz){height:auto !important;flex-wrap:wrap}.strip button{min-width:30%;height:86px;border-radius:20px;padding:12px 14px}.strip b{font-size:29px}.strip em{display:none}
+  .dn .dv-p:not(.hero):not(.strip){height:290px;border-radius:26px}.dn .dv-p:is(.p-quad,.p-ins){height:360px}.dn .dv-p.p-tb{height:400px}.dn .dvl p b{font-size:34px}.kpi .vl{font-size:27px}.kpi{padding:14px 15px;border-radius:22px}.kpi .spark{margin:auto -15px -14px}.sec-n{font-size:44px}.sec-t h2{font-size:19px}}
+.kpi-row .kpi:nth-child(4n+2):not(.hero) :is(.sub,.mute),.kpi-row .kpi:nth-child(4n+3):not(.hero) :is(.sub,.mute){color:#5E4C39}
+.dn .p-cal .dv-ln .v{display:none}.dn .p-cal .bd:has(.dv-ln){margin:0 12px 14px}.dn .p-cal .dv-ln .ar{fill:#FBF4E6}
+.dv-b{user-select:none;-webkit-user-select:none}
+.dn .dvl > .d:not(.nt){flex:none;overflow:visible}
+.dn .dv-p .dv-rk:is(.k-bar,.k-lol):not(:has(li:nth-child(6))){justify-content:space-evenly}.dn .dv-p .dv-rk:is(.k-bar,.k-lol):not(:has(li:nth-child(6))) li{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px 10px}.dn .dv-p .dv-rk:is(.k-bar,.k-lol):not(:has(li:nth-child(6))) li u{grid-column:1/-1;grid-row:2}.dn .dv-p .dv-rk.k-bar:not(:has(li:nth-child(6))) li u{height:20px;border-radius:10px}.dn .dv-p .dv-rk.k-bar:not(:has(li:nth-child(6))) li u i{border-radius:10px}
+.dn .dv-p .dv-ht.wide:has(.lg0){grid-template-columns:124px repeat(var(--n),minmax(0,1fr))}.dvx .dv-ht.wide b{display:block;align-self:center}
+.dvx .p-tg .dv-tg > span{max-width:96px}
+@media(max-width:1180px){.strip em{display:none}.strip span{grid-column:1/-1}}
+@media(max-width:760px){.dn .p-rev{order:-2}.dn .p-src{order:-1}.strip button{flex-grow:1 !important}.dvx .p-tg .dv-tg > span{max-width:90px}}
 </style>
 </head>
 <body>
@@ -4647,8 +4742,8 @@ function DvBands({ v, names, tv, ax, cap, h = 300, top = 70, lv, line, at0, id, 
         onPointerUp={() => { if (sl && Math.abs(sl[1] - sl[0]) >= 2) onSel(Math.min(...sl), Math.max(...sl)); setSl(null); }}
         onPointerMove={e => { const r = e.currentTarget.getBoundingClientRect(), x = Math.max(0, Math.min(m - 1, Math.round(uAt(e.clientX - r.left)))); setHv(x); if (sl) setSl([sl[0], x]); }}>
         <defs>{cl.map((c, i) => <linearGradient key={i} id={'dv' + id + i} x1="0" y1="0" x2="0" y2="1"><stop offset="0" className={'g' + c + 'a'} /><stop offset="1" className={'g' + c + 'b'} /></linearGradient>)}</defs>
-        {sc.map((_, i) => <g key={i}><path className="b" fill={'url(#dv' + id + i + ')'} /><path className="e" /></g>)}
-        {fc != null && <><clipPath id={'dvc' + id}><rect x={xOf(fc)} y="0" width={Math.max(0, W - xOf(fc))} height={h - AX} /></clipPath><g clipPath={'url(#dvc' + id + ')'}><rect x={xOf(fc)} y="0" width={Math.max(0, W - xOf(fc))} height={h - AX} fill="#fff" />{sc.map((_, i) => <g key={i}><path className={'b2 f' + cl[i]} /><path className="e2" /></g>)}</g><path className="wl" d={'M' + xOf(fc) + ' ' + (h - AX) + 'V' + Math.max(0, sc[0][J(xOf(fc))]).toFixed(1)} /></>}
+        {fc != null && <clipPath id={'dvk' + id}><rect x="0" y="0" width={xOf(fc)} height={h} /></clipPath>}<g clipPath={fc != null ? 'url(#dvk' + id + ')' : undefined}>{sc.map((_, i) => <g key={i}><path className="b" fill={'url(#dv' + id + i + ')'} /><path className="e" /></g>)}</g>{fc != null && <rect x={xOf(fc) - 1} y={h - AX} width={W} height={AX} className="ft" />}
+        {fc != null && <><clipPath id={'dvc' + id}><rect x={xOf(fc)} y="0" width={Math.max(0, W - xOf(fc))} height={h - AX} /></clipPath><g clipPath={'url(#dvc' + id + ')'}>{sc.map((_, i) => <g key={i}><path className={'b2 f' + cl[i]} /><path className="e2" /></g>)}</g><path className="wl" d={'M' + xOf(fc) + ' ' + (h - AX) + 'V' + Math.max(0, sc[0][J(xOf(fc))]).toFixed(1)} /></>}
         {rg && fc != null && <g className="rg">{rg.map((r, q) => <path key={q} d={r.map((y, i) => i < fc ? '' : (i === fc ? 'M' : 'L') + xOf(i).toFixed(1) + ' ' + (h - AX - y * S1).toFixed(1)).join('')} />)}</g>}
         {line && <path className="ln" d={'M' + line.map((y, i) => xOf(i).toFixed(1) + ' ' + (h - AX - y * S1).toFixed(1)).join('L')} />}
         {sl && sl[0] !== sl[1] && <rect className="sl" x={xOf(Math.min(...sl))} y="0" width={xOf(Math.max(...sl)) - xOf(Math.min(...sl))} height={h - AX} rx="8" />}
@@ -4685,13 +4780,13 @@ function DvArc({ fx, tgt, big, sub }) {
 }
 const DvKv = ({ l }) => <ul className="dv-kv">{l.filter(Boolean).map(([a, b, lo]) => <li key={a} className={lo ? 'lo' : ''}><small>{a}</small><b title={String(b)}>{b}</b></li>)}</ul>;
 /* khối: diện tích = số tiền */
-function DvTree({ it }) {
+function DvTree({ it, full }) {
   const T = it.reduce((a, q) => a + q[1], 0) || 1;
-  return <DvWh>{(W0, H0) => { const W = Math.max(60, W0 - (W0 > 620 ? 44 : 24)), H = Math.max(60, H0 - (W0 > 620 ? 28 : 14)), out = []; let l = it.map((q, i) => ({ q, i, a: q[1] / T * W * H })), x = 0, y = 0, w = W, h = H;
+  return <DvWh>{(W0, H0) => { const W = full ? W0 : Math.max(60, W0 - (W0 > 620 ? 44 : 24)), H = full ? H0 : Math.max(60, H0 - (W0 > 620 ? 28 : 14)), out = []; let l = it.map((q, i) => ({ q, i, a: q[1] / T * W * H })), x = 0, y = 0, w = W, h = H;
     /* gom từng hàng sao cho khối gần vuông nhất, để khối nhỏ vẫn đọc được tên */
     while (l.length) { const s = Math.min(w, h), bad = (r) => { const t = r.reduce((n, q) => n + q.a, 0); return Math.max(...r.map(q => Math.max(s * s * q.a / (t * t), t * t / (s * s * q.a)))); }; let r = [l[0]], k = 1; while (k < l.length && bad([...r, l[k]]) <= bad(r)) r.push(l[k++]);
       const t = r.reduce((n, q) => n + q.a, 0), d = t / s; let o = 0; for (const q of r) { const z = q.a / d; out.push([q, w >= h ? x : x + o, w >= h ? y + o : y, w >= h ? d : z, w >= h ? z : d]); o += z; } if (w >= h) { x += d; w -= d; } else { y += d; h -= d; } l = l.slice(k); }
-    return <div className="dv-tr">{out.map(([{ q: [n, v], i }, L, Y, A, B]) => <div key={n} className={'t' + Math.min(i, 5)} data-tip={n + ': ' + dvM(v) + ', ' + dvN(v / T * 100, 1) + '%'} style={{ left: L, top: Y, width: A, height: B, '--i': i }}><span className={B < 46 ? 'low' : ''}>{A > 30 && B > 20 && <b>{dvN(v / T * 100)}%</b>}{A > 46 && B > 34 && <small>{n}</small>}</span></div>)}</div>; }}</DvWh>;
+    return <div className="dv-tr">{out.map(([{ q: [n, v], i }, L, Y, A, B]) => <div key={n} className={'t' + Math.min(i, 6)} data-tip={n + ': ' + dvM(v) + ', ' + dvN(v / T * 100, 1) + '%'} style={{ left: L, top: Y, width: A, height: B, '--i': i }}><span className={B < 46 ? 'low' : ''}>{A > 30 && B > 20 && <b>{dvN(v / T * 100)}%</b>}{A > 46 && B > 34 && <small>{n}</small>}</span></div>)}</div>; }}</DvWh>;
 }
 const DvSpark = ({ v, n, mx }) => { const p = (v || []).map((y, i) => (i / Math.max(1, n - 1) * 200).toFixed(1) + ' ' + (47 - y / mx * 44).toFixed(1)); return p.length > 1 ? <svg viewBox="0 0 200 48" preserveAspectRatio="none" aria-hidden="true"><path className="a" d={'M' + p.join('L') + 'V48H0Z'} /><path className="l" d={'M' + p.join('L')} /></svg> : null; };
 function DvSrc({ src, f }) {
@@ -4766,7 +4861,7 @@ function DvBridge({ from, to, parts, names, big }) {
 function DvGrid({ rows, cols, tip, big, onPick }) {
   const [h, setH] = useState(null), all = rows.flatMap((r) => r.x.filter((v) => v != null)), lo = Math.min(...all), hi = Math.max(...all), q = (v) => (v == null ? 0 : 1 + Math.min(4, Math.floor((v - lo) / (hi - lo || 1) * 5))), st = Math.max(1, Math.ceil(cols.length / (big ? 31 : 12)));
   return <div className="dv-ht wide" style={{ '--n': cols.length, '--m': rows.length }} onPointerLeave={() => setH(null)}>
-    {rows.map((r, y) => <React.Fragment key={r.k}><b className={h && h[0] === y ? 'on' : ''} title={r.k} onClick={() => onPick && onPick(r.k)}>{r.k}</b>{r.x.map((v, x) => <i key={x} className={'q' + q(v) + (h && h[0] === y && h[1] === x ? ' on' : '')} style={{ '--x': x }} data-tip={tip(r, x)} onPointerEnter={() => setH([y, x])}>{v != null && (big || cols.length <= 7 || (h && h[0] === y && h[1] === x)) ? Math.round(v) : ''}</i>)}</React.Fragment>)}
+    {rows.map((r, y) => <React.Fragment key={r.k}><b className={(h && h[0] === y ? 'on' : '') + (r.k.length > 11 ? ' lg0' : '')} title={r.k} onClick={() => onPick && onPick(r.k)}>{r.k}</b>{r.x.map((v, x) => <i key={x} className={'q' + q(v) + (h && h[0] === y && h[1] === x ? ' on' : '')} style={{ '--x': x }} data-tip={tip(r, x)} onPointerEnter={() => setH([y, x])}>{v != null && (big || cols.length <= 7 || (h && h[0] === y && h[1] === x)) ? Math.round(v) : ''}</i>)}</React.Fragment>)}
     <b />{cols.map((c, x) => <em key={x} className={h && h[1] === x ? 'on' : ''}>{(cols.length - 1 - x) % st && !(h && h[1] === x) ? '' : c}</em>)}
   </div>;
 }
@@ -4775,11 +4870,20 @@ function DvGrid({ rows, cols, tip, big, onPick }) {
 const DvPan = React.memo(function DvPan({ k, i, p, c, om, A }) {
   const [rd, setRd] = useState(i < 4);
   useEffect(() => { if (rd) return; const t = setTimeout(() => setRd(true), 60 + i * 38); return () => clearTimeout(t); }, []);
+  const zb = <button type="button" className="dzb z" aria-label={'Phóng to ' + p.t} title="Phóng to" onClick={() => A.open(k)}>{dvZi(false)}</button>;
+  if (p.strip) return <article data-p={k} className={'dv-p strip p-' + k} style={{ gridArea: k }}>{p.strip(() => A.open(k))}</article>;
+  if (p.hero) return (
+    <article data-p={k} className={'dv-p hero p-' + k} style={{ gridArea: k }}>
+      <i className="orb" aria-hidden="true" />{p.hero}
+      <header><DvSg v={c} set={(q) => A.set(k, q)} o={p.o} c="s" /><small>{p.note}</small><span className="sp" />{p.x}{zb}</header>
+      <div className="bd" key={c}>{p.b('hero', A.open)}</div>
+    </article>
+  );
   return (
     <article data-p={k} className={'dv-p p-' + k} style={{ gridArea: k, '--i': i }}>
       <header><h3 title={p.t}>{p.t}</h3><span className="sp" />{p.x}
         {p.o && <button type="button" className="ob" aria-haspopup="menu" aria-expanded={om} aria-label={'Cách xem ' + p.t} onClick={() => A.menu(om ? null : k)}><span>{p.o.find((q) => q[0] === c)[1]}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.7 6 7.6 9 4.7" /></svg></button>}
-        <button type="button" className="dzb z" aria-label={'Phóng to ' + p.t} title="Phóng to" onClick={() => A.open(k)}>{dvZi(false)}</button></header>
+        {zb}</header>
       <div className="dvl">{p.v != null && <p><b>{p.v}</b>{p.u ? ' ' + p.u : ''}</p>}{p.d}</div>
       {om && <div className="dv-om" role="menu">{p.o.map(([q, l]) => <button key={q} type="button" role="menuitemradio" aria-checked={q === c} className={q === c ? 'on' : ''} onClick={() => { A.set(k, q); A.menu(null); }}>{l}</button>)}</div>}
       <div className="bd" key={c}>{rd ? p.b(false, A.open) : null}</div>
@@ -4824,12 +4928,13 @@ function DvBoard({ P, cls: k0, opt, setOpt, onStep }) {
   );
 }
 
-/* ô chỉ số đầu trang: số lớn, so kỳ trước, sóng thật của từng ngày ở đáy */
-const DvNum = ({ s }) => <b key={s}>{String(s).split('').map((c, i) => <i key={i} style={{ '--i': i }}>{c}</i>)}</b>;
-const DvStat = ({ id, label, value, g, sub, v, lv, days, f }) => (
-  <article className="dv-st"><small>{label}</small><p><DvNum s={value} />{dvG(g)}</p>{sub && <em>{sub}</em>}
-    <DvFit>{(h) => (days.length > 1 ? <DvBands id={'s' + id} sm nl h={h} top={22} v={v} names={v.map(() => ({ l: '' }))} tv={f} lv={lv} at0={days.length - 1} ax={days.map(() => '')} cap={(i, t) => dvDn(days[i]) + ', ' + f(t)} /> : null)}</DvFit></article>
-);
+/* số khổng lồ: từng chữ số trồi lên lần lượt, đơn vị nhỏ lại */
+const DvNum = ({ s }) => { const m = /^(.*\d)([A-Z]*)$/.exec(s) || [0, s, '']; return <b key={s}>{m[1].split('').map((c, i) => <i key={i} style={{ '--i': i }}>{c}</i>)}<u>{m[2]}</u></b>; };
+/* vòng mục tiêu: đậm = đã đạt, nhạt = dự báo, vạch = nhịp thời gian */
+function DvRing({ a, f, pace, label }) {
+  const c = (v) => Math.max(0, Math.min(1, (v || 0) / 100)), t = (c(pace) * 360 - 90) * Math.PI / 180, P = (r) => (120 + Math.cos(t) * r).toFixed(1) + ' ' + (120 + Math.sin(t) * r).toFixed(1);
+  return <div className="rg0"><svg viewBox="0 0 240 240" aria-hidden="true"><circle className="t" cx="120" cy="120" r="102" />{f != null && <circle className="f" cx="120" cy="120" r="102" pathLength="1" strokeDasharray={c(f) + ' 1'} />}{a != null && <circle className="a" cx="120" cy="120" r="102" pathLength="1" strokeDasharray={c(a) + ' 1'} />}{pace > 0 && pace < 100 && <path className="p" d={'M' + P(87) + 'L' + P(117)} />}</svg><p><b>{a == null ? '—' : pct1(a)}</b><small>{label}</small></p></div>;
+}
 
 function Board({ cur, prev, slice, prevSlice, meta, dayKeys, prevDayKeys, tgt, targetTotal, achieve, fcPct, fc, tgtFrom, tgtTo, tgtLabel, dayTarget, word, dims, aov, heroTable, heroTitle, toggle, adsTarget, picked }) {
   const [op, setOp] = useState({}), [win, setWin] = useState(null);
@@ -4876,6 +4981,13 @@ function Board({ cur, prev, slice, prevSlice, meta, dayKeys, prevDayKeys, tgt, t
     const SR = stores.map((s) => { const x = slice.stores.find((q) => q.id === s.id); return { id: s.id, name: s.n, revenue: s.rev, target: s.tg, ads: s.ads, adsTarget: s.tg && tDays ? s.tg / tDays : 0, aov: s.aov, etRev: x.etRev || 0, dRev: x.dRev || 0, prev: { revenue: s.g == null ? 0 : s.rev / (1 + s.g / 100) } }; });
     /* lọc còn một tỉnh thì so theo chi nhánh mới có ý nghĩa: đưa "Chi nhánh" lên đầu */
     const narrow = dims[1].rows.length < 2, D3 = [['region', 'Miền', dims[0]], ['city', 'Tỉnh/TP', dims[1]], ['am', 'AM', dims[2]], ['store', 'Chi nhánh', { rows: SR }]], D = (c) => (D3.find((q) => q[0] === c) || D3[0])[2].rows, OD = narrow ? [['store', 'Chi nhánh'], ['am', 'AM']] : [['city', 'Tỉnh/TP'], ['am', 'AM'], ['region', 'Miền'], ['store', 'Chi nhánh']], few8 = (l, big) => (big ? l : l.slice(0, 8)), cx = (l) => l.map(([k, n]) => [k, n]);
+    const heroTop = (
+      <div className="hh">
+        <div className="n"><small>Doanh thu · {dShort(dayKeys[0])} – {dFull(dayKeys[dayKeys.length - 1])}{prevDayKeys ? ' · so với ' + dShort(prevDayKeys[0]) + ' – ' + dShort(prevDayKeys[prevDayKeys.length - 1]) : ' · ' + dayKeys.length + ' ngày'}</small><DvNum s={unit(slice.revenue)} />
+          <p>{dvG(pctDiff(slice.revenue, prevSlice.revenue))} {word.delta.replace('vs', 'so')}{targetTotal ? <> · {tgtLabel.toLowerCase()} <b>{unit(targetTotal)}</b> · FC <b>{fc ? unit(fc.total) : ''}{fcPct != null ? (fc ? ' (' : '') + pct1(fcPct) + (fc ? ')' : '') : ''}</b></> : null}</p></div>
+        <ul>{[['TC · hoá đơn', slice.tc, prevSlice.tc, (k) => by(k).bills || 0], ['AOV · TB/hoá đơn', slice.aov, prevSlice.aov, (k) => by(k).aov || 0], ['ADS · TB/chi nhánh/ngày', slice.ads, prevSlice.ads, (k) => { const n = Object.entries((cur.days[k] || {}).stores || {}).filter(([id, s]) => slice.keep(id) && s.revenue > 0).length; return n ? by(k).revenue / n : 0; }]].map(([l, v, p, f]) => { const s = live.map(f), lo = Math.min(...s), hi = Math.max(...s); return <li key={l}><small>{l}</small><b>{unit(v)}</b>{dvG(pctDiff(v, p))}{s.length > 1 && <DvSpark v={s.map((x) => x - lo + (hi - lo) * 0.25)} n={s.length} mx={(hi - lo) * 1.25 || 1} />}</li>; })}</ul>
+        <DvRing a={achieve} f={fcPct} pace={pace} label={targetTotal ? 'đã đạt target' : 'chưa nạp target'} />
+      </div>);
     const zoomB = <span className="dv-zm">{win && <button type="button" onClick={() => setWin(null)} title="Về cả kỳ">{dShort(vw[0])} – {dShort(vw[vw.length - 1])} ✕</button>}<button type="button" className="q" aria-label="Thu nhỏ khung ngày" title="Xem rộng ra" disabled={!win} onClick={() => zoom(-1)}>−</button><button type="button" className="q" aria-label="Phóng to khung ngày" title="Phóng vào ít ngày hơn (hoặc kéo chọn một đoạn, Ctrl + lăn chuột)" disabled={vw.length <= 4} onClick={() => zoom(1)}>+</button></span>;
     const sel = (a, b) => setWin([w0 + a, w0 + b]), axB = (big, l) => { const st = Math.max(1, Math.ceil(l.length / (window.innerWidth < 761 ? 7 : big ? 16 : 10))); return l.map((k, i) => ((l.length - 1 - i) % st ? '' : l.length <= 8 ? wdOf(k) + ' ' + +k.slice(8) : dShort(k))); };
 
@@ -4885,8 +4997,8 @@ function Board({ cur, prev, slice, prevSlice, meta, dayKeys, prevDayKeys, tgt, t
       const cumT = c === 'cum' && targetTotal && dayKeys[0] === tgtFrom, line = c === 'bill' ? (prevDayKeys ? list.map((k) => (prevSlice.byDate[prevDayKeys[lastOf(k)]] || {}).bills || 0) : null) : cumT ? list.map((k) => targetTotal * (dDiff(tgtFrom, k) + 1) / tDays) : c === 'cum' ? null : prevDayKeys ? list.map((k) => (prevSlice.byDate[prevDayKeys[lastOf(k)]] || {}).revenue || 0) : dayTarget ? list.map(() => dayTarget) : null;
       const tot = list.map((_, i) => dvSum(v, (l) => l[i])), f0 = c === 'bill' ? null : fcI, rg = c === 'cum' && f0 != null && fc ? [-1, 1].map((s) => tot.map((t, i) => (i <= f0 ? t : t + s * sig(days.indexOf(list[i]) - days.indexOf(last))))) : null;
       const note = line ? (cumT ? 'nét chấm: target cộng dồn' : prevDayKeys ? 'nét chấm: ' + word.prevCap.toLowerCase() : 'nét chấm: target ' + dvM(dayTarget) + ' mỗi ngày') : null;
-      return { t: c === 'bill' ? 'Hoá đơn' : heroTitle, v: unit(c === 'bill' ? slice.tc : slice.revenue), d: <>{dvG(c === 'bill' ? pctDiff(slice.tc, prevSlice.tc) : pctDiff(slice.revenue, prevSlice.revenue))}<span className="d nt"><small>{[note, f0 != null && 'phần nhạt: dự báo'].filter(Boolean).join(', ')}</small></span></>, x: zoomB, tb: heroTable,
-        b: (big) => <div className="dv-fit0" data-days="1"><DvFit>{(h) => <DvBands id={big ? 'hz' : 'h'} sm={!big} h={h} top={(big ? 74 : 46) + (window.innerWidth < 761 ? 18 : 0)} v={v} names={lay.map((l) => ({ l: l.name, t: F(l.sum) }))} tv={F} line={line} rg={rg} fc={f0} lv={DV_LV[lay.length]} at0={f0 != null ? (c === 'cum' ? list.length - 1 : f0) : c === 'cum' ? list.length - 1 : null} ax={axB(big, list)} onSel={sel} onReset={() => setWin(null)}
+      return { hero: heroTop, note: [note, f0 != null && 'phần nhạt: dự báo'].filter(Boolean).join(' · '), t: c === 'bill' ? 'Hoá đơn' : heroTitle, v: unit(c === 'bill' ? slice.tc : slice.revenue), d: <>{dvG(c === 'bill' ? pctDiff(slice.tc, prevSlice.tc) : pctDiff(slice.revenue, prevSlice.revenue))}<span className="d nt"><small>{[note, f0 != null && 'phần nhạt: dự báo'].filter(Boolean).join(', ')}</small></span></>, x: zoomB, tb: heroTable,
+        b: (big) => <div className="dv-fit0" data-days="1"><DvFit>{(h) => <DvBands id={big === 'hero' ? 'h0' : 'hz'} sm={window.innerWidth < 761} h={h} top={(big === 'hero' ? 58 : 74) + (window.innerWidth < 761 ? 10 : 0)} v={v} names={lay.map((l) => ({ l: l.name, t: F(l.sum) }))} tv={F} line={line} rg={rg} fc={f0} lv={DV_LV[lay.length]} at0={f0 != null ? (c === 'cum' ? list.length - 1 : f0) : c === 'cum' ? list.length - 1 : null} ax={axB(big, list)} onSel={sel} onReset={() => setWin(null)}
           cap={(i, t) => (c === 'cum' ? 'Đến ' + dShort(list[i]) : dvDn(list[i])) + (real(list[i]) || c === 'bill' ? ', ' : ', dự báo ') + F(t)} />}</DvFit></div>,
         st: [...base.map((l) => [l.name, F(l.sum) + (c === 'bill' ? '' : ' · ' + pct1(l.sum / total * 100))]), [word.prevCap, F(c === 'bill' ? prevSlice.tc : prevSlice.revenue)], ['Trung bình ngày', F((c === 'bill' ? slice.tc : slice.revenue) / Math.max(1, live.length))]] };
     });
@@ -4906,7 +5018,8 @@ function Board({ cur, prev, slice, prevSlice, meta, dayKeys, prevDayKeys, tgt, t
     pan('dow', [['rev', 'Doanh thu'], ['tc', 'Hoá đơn'], ['ads', 'ADS'], ['aov', 'AOV']], (c) => { const g = { rev: (r) => r.perDay, tc: (r) => r.tcPerDay, ads: (r) => r.ads, aov: (r) => r.aov }[c], F = c === 'tc' ? (v) => dvN(v) : dvM, v = wdA.map((r) => g(r) || 0), pv = wdB.map((r) => g(r) || 0), i = v.indexOf(Math.max(...v)); return { t: 'Theo thứ', v: v[i] ? DV_DOW[i] : null, u: '', d: v[i] ? <span className="d"><small>trung bình</small> {F(v[i])}</span> : null, b: (big) => (v[i] ? <DvRad v={v} f={F} big={big} pv={pv.some(Boolean) ? pv : null} /> : dvEm()), st: v.map((q, j) => [DV_DOW[j], F(q) + (pv[j] && q ? ' · ' + signPct(pctDiff(q, pv[j])) : ''), pv[j] && q < pv[j]]) }; });
 
     const s4 = four(L.src);
-    pan('src', [['pie', 'Tỉ trọng'], ['waf', '100 ô'], ['row', 'So ' + word.prevCap.toLowerCase()]], (c) => ({ t: 'Nguồn đơn', v: s4[0] ? pct1(s4[0].sum / total * 100) : null, u: '', d: s4[0] ? <span className="d"><small>đến từ</small> {s4[0].name}</span> : null,
+    const sc7 = (i, n) => 's' + (n < 2 ? 0 : Math.round(i / (n - 1) * 6));
+    pan('src', [['pie', 'Tỉ trọng'], ['waf', '100 ô'], ['row', 'So ' + word.prevCap.toLowerCase()]], (c) => ({ strip: (open) => L.src.map((l, i) => <button key={l.name} type="button" onClick={open} className={sc7(i, L.src.length) + (share(l) < 0.075 ? ' nr' : '')} style={{ flexGrow: Math.max(0.055, share(l)), '--i': i }} data-tip={l.name + ': ' + money(l.sum) + ' đ' + (L.psrc[l.name] ? ', ' + signPct(pctDiff(l.sum, L.psrc[l.name])) + ' ' + word.delta : '')}><b>{dvN(share(l) * 100, 1)}<small>%</small></b><span>{l.name}</span><em>{dvM(l.sum)}</em></button>), t: 'Nguồn đơn', v: s4[0] ? pct1(s4[0].sum / total * 100) : null, u: '', d: s4[0] ? <span className="d"><small>đến từ</small> {s4[0].name}</span> : null,
       b: (big) => (!L.src.length ? dvEm() : c === 'row' ? <DvRk k="row" big={big} it={L.src.map((l) => { const g = L.psrc[l.name] ? pctDiff(l.sum, L.psrc[l.name]) : null; return { k: l.name, n: l.name, t: dvM(l.sum), s: g == null ? 'mới' : signPct(g), lo: g < 0, tip: l.name + ': ' + money(l.sum) + ' đ' }; })} /> : c === 'waf' ? <DvWaf it={s4.map((l) => [l.name, l.sum])} f={dvM} /> : <DvSrc src={s4.map((l) => [l.name, l.sum])} f={dvM} />), st: L.src.map((l) => [l.name, dvM(l.sum) + ' · ' + pct1(l.sum / total * 100)]) }));
 
     pan('aov', [['etd', 'ET và D'], ['all', 'Chung'], ['br', 'Tỉnh/TP']], (c) => ({ t: 'AOV', v: unit(slice.aov), u: '', d: <>{dvG(pctDiff(slice.aov, prevSlice.aov))}{c === 'etd' && <span className="kv2"><i className="c3" />ET<b>{dvM(slice.aovET)}</b><i className="c0" />D<b>{dvM(slice.aovD)}</b></span>}</>, tb: aov.table,
@@ -4932,7 +5045,7 @@ function Board({ cur, prev, slice, prevSlice, meta, dayKeys, prevDayKeys, tgt, t
     const its = Object.values(cur.byItem || {}).filter((q) => q.revenue > 0), itT = dvSum(its, (q) => q.revenue) || 1, chain = picked ? <span className="d nt"><small>toàn chuỗi</small></span> : null;
     pan('item', [['revenue', 'Doanh thu'], ['quantity', 'Số ly']], (c) => { const l = its.slice().sort((a, b) => b[c] - a[c]), F = c === 'revenue' ? dvM : (v) => dvN(v); return { t: 'Món bán chạy', v: l.length || null, u: 'món', d: chain, b: (big) => (l.length ? <DvRk k="in" big={big} it={l.slice(0, big ? 30 : 7).map((q) => ({ k: q.name, n: q.name, v: q[c], t: F(q[c]), tip: q.name + ': ' + dvN(q.quantity) + ' phần, ' + dvM(q.revenue) + ', ' + pct1(q.revenue / itT * 100) }))} /> : dvEm('Kỳ này chưa có số món')) }; });
     const gr = Object.entries(cur.byGroup || {}).filter((q) => q[1] > 0).sort((a, b) => b[1] - a[1]), pg = (prev && prev.byGroup) || {}, g7 = gr.length > 7 ? [...gr.slice(0, 6), ['Khác', dvSum(gr.slice(6), (q) => q[1])]] : gr;
-    pan('grp', [['tree', 'Tỉ trọng'], ['row', 'So ' + word.prevCap.toLowerCase()]], (c) => ({ t: 'Nhóm món', v: gr[0] ? gr[0][0] : null, u: '', d: chain, b: (big) => (!gr.length ? dvEm('Kỳ này chưa có số món') : c === 'row' ? <DvRk k="row" big={big} it={gr.slice(0, big ? 30 : 8).map(([n, v]) => { const g = pg[n] ? pctDiff(v, pg[n]) : null; return { k: n, n, t: dvM(v), s: g == null ? 'mới' : signPct(g), lo: g < 0 }; })} /> : <DvTree it={g7} />), st: gr.map(([n, v]) => [n, dvM(v)]) }));
+    pan('grp', [['tree', 'Tỉ trọng'], ['row', 'So ' + word.prevCap.toLowerCase()]], (c) => ({ t: 'Nhóm món', v: gr[0] ? gr[0][0] : null, u: '', d: chain, b: (big) => (!gr.length ? dvEm('Kỳ này chưa có số món') : c === 'row' ? <DvRk k="row" big={big} it={gr.slice(0, big ? 30 : 8).map(([n, v]) => { const g = pg[n] ? pctDiff(v, pg[n]) : null; return { k: n, n, t: dvM(v), s: g == null ? 'mới' : signPct(g), lo: g < 0 }; })} /> : <DvTree it={g7} full={!big} />), st: gr.map(([n, v]) => [n, dvM(v)]) }));
     const py = Object.values(cur.byPayment || {}).filter((q) => q.revenue > 0).sort((a, b) => b.revenue - a.revenue).map((q) => [q.name, q.revenue]), p4 = py.length > 4 ? [...py.slice(0, 3), ['Khác', dvSum(py.slice(3), (q) => q[1])]] : py, pyT = dvSum(py, (q) => q[1]) || 1;
     pan('pay', [['waf', '100 ô'], ['bar', 'Thanh']], (c) => ({ t: 'Thanh toán', v: py[0] ? pct1(py[0][1] / pyT * 100) : null, u: '', d: py[0] ? <span className="d"><small>{py[0][0]}{picked ? ', toàn chuỗi' : ''}</small></span> : null, b: (big) => (!py.length ? dvEm() : c === 'bar' ? <DvRk k="sp" big={big} max={pyT} it={py.map(([n, v]) => ({ k: n, n, v, t: pct1(v / pyT * 100), tip: n + ': ' + dvM(v) }))} /> : <DvWaf it={p4} f={dvM} />), st: py.map(([n, v]) => [n, dvM(v)]) }));
 
@@ -4952,19 +5065,7 @@ function Board({ cur, prev, slice, prevSlice, meta, dayKeys, prevDayKeys, tgt, t
     return S;
   }, [op, win, cur, prev, slice, prevSlice, L, stores, dims, days, fc, targetTotal, picked, tgtLabel]);
 
-  const s4 = L.src.length > 3 ? [...L.src.slice(0, 2), { data: dayKeys.map((_, i) => dvSum(L.src.slice(2), (l) => l.data[i])) }] : L.src, ix = live.map((k) => dayKeys.indexOf(k)), one = (f) => [live.map(f)];
-  return (
-    <>
-      <div className="dv-sts">
-        <DvStat id="r" label="Revenue · doanh thu" value={unit(slice.revenue)} g={pctDiff(slice.revenue, prevSlice.revenue)} v={s4.slice().reverse().map((l) => ix.map((i) => l.data[i]))} lv={DV_LV[s4.length]} days={live} f={dvM} />
-        <article className="dv-st t"><small>{tgtLabel}</small><p><DvNum s={targetTotal ? unit(targetTotal) : '—'} />{fc && <span className="d">FC {unit(fc.total)}</span>}</p><ul><li><span>Đạt</span><u><i style={{ width: Math.min(100, achieve || 0) + '%' }} /></u><b>{achieve == null ? '—' : pct1(achieve)}</b></li><li><span>FC</span><u><i className="f" style={{ width: Math.min(100, fcPct || 0) + '%' }} /></u><b>{fcPct == null ? '—' : pct1(fcPct)}</b></li></ul></article>
-        <DvStat id="t" label="TC · hoá đơn" value={unit(slice.tc)} g={pctDiff(slice.tc, prevSlice.tc)} v={one((k) => by(k).bills || 0)} lv={[1]} days={live} f={(v) => dvN(v)} />
-        <DvStat id="a" label="AOV · TB/hoá đơn" value={unit(slice.aov)} g={pctDiff(slice.aov, prevSlice.aov)} v={one((k) => by(k).aov || 0)} lv={[0]} days={live} f={dvM} />
-        <DvStat id="d" label="ADS · TB/chi nhánh/ngày" value={unit(slice.ads)} g={pctDiff(slice.ads, prevSlice.ads)} v={one((k) => { const n = Object.entries((cur.days[k] || {}).stores || {}).filter(([id, s]) => slice.keep(id) && s.revenue > 0).length; return n ? by(k).revenue / n : 0; })} lv={[2]} days={live} f={dvM} />
-      </div>
-      <DvBoard P={P} cls={week ? 'wk' : ''} opt={op} setOpt={setOpt} onStep={zoom} />
-    </>
-  );
+  return <DvBoard P={P} cls={week ? 'wk' : ''} opt={op} setOpt={setOpt} onStep={zoom} />;
 }
 
 function OverviewPage({ data }) {
